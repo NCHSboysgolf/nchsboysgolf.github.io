@@ -3,7 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Redhawk Golf Records</title>
+<title>Naperville Central Boys Golf · History &amp; Records</title>
+<meta name="description" content="Naperville Central Boys Golf history and records: every season, all-time record book, player stats and honors since 1956.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Naperville Central Boys Golf">
+<meta property="og:title" content="Naperville Central Boys Golf · History &amp; Records">
+<meta property="og:description" content="Every season, record and varsity golfer since 1956: the all-time Record Book, player pages, honors and season summaries.">
+<meta property="og:url" content="https://nchsboysgolf.github.io/">
+<meta property="og:image" content="https://nchsboysgolf.github.io/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d0d0d">
 <meta name="claude:search" content="A varsity history and records website for a high school boys golf program. Visitors browse an all-time record book with leaderboards, search every golfer's career stats and honors, and see program milestones. It looks like a tournament leaderboard in red, black and white.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -275,6 +288,12 @@ details{border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
 summary{cursor:pointer;padding:12px 14px;font-weight:600;min-height:44px}
 details .scroll{padding:0 14px 12px}
 .xh{font-size:12px;font-weight:700;color:var(--mute);margin-left:6px}
+
+@media(max-width:640px){.nav nav{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -4px}.nav nav::-webkit-scrollbar{display:none}.nav nav a{white-space:nowrap;flex:none;min-height:40px}}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 22px}.jump button{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}.jump button:hover{border-color:var(--red);color:var(--red)}
+h2[id]{scroll-margin-top:84px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}.totop.show{opacity:1;pointer-events:auto}
+@media(max-width:600px){.hide-xs{display:none}}
 </style>
 
 <script>
@@ -456,7 +475,7 @@ function player(p){
   const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:'')],[c.l9??'–','Best 9 Holes'+rrk('r9',c.l9)],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:'')],[c.l18??'–','Best 18 Holes'+rrk('r18',c.l18)],[c.first,'Team-Low Rounds']];
   const awBy=y=>p.aw.filter(a=>a.yr===y).flatMap(honors);
   const hasStats=p.seasons.some(x=>x.rd>0),mem=MEMORIAL.has(p.name);
-  const rows=p.seasons.slice().reverse().map(s=>`<tr><td>${s.yr}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r">${s.first}</td></tr>`).join('');
+  const rows=p.seasons.slice().reverse().map(s=>`<tr><td>${s.yr}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r hide-xs">${s.first}</td></tr>`).join('');
   const awOnly=[...new Set(p.aw.map(a=>a.yr))].filter(y=>!p.seasons.some(s=>s.yr===y));
   const rdByYr=[...new Set(p.rounds.map(r=>r[0]+'|'+r[1]))].sort().reverse();
   const allHon=p.aw.flatMap(honors);
@@ -465,11 +484,13 @@ function player(p){
  <img src="assets/logo.png" alt="" style="width:120px" class="hide-s"></div></section>
 <section class="band"><div class="wrap">
  ${hasStats?`<div class="tiles">${tiles.map(t=>`<div class="tile"><b${String(t[0]).length>8?' style="font-size:20px"':''}>${esc(t[0])}</b><span>${esc(String(t[1]).split(' · ')[0])}</span>${String(t[1]).split(' · ')[1]?`<em class="rkb">${esc(String(t[1]).split(' · ')[1])}</em>`:''}</div>`).join('')}</div>
- <h2>Scoring Average by Season</h2><div class="fig" id="fig"><svg></svg></div>
- <h2 style="margin-top:22px">Season by Season</h2><div class="scroll"><table class="t"><thead><tr><th>Season</th><th class="r">Rounds</th><th class="r">9-Hole Avg</th><th class="r">Low 9</th><th class="r">18-Hole Avg</th><th class="r">Low 18</th><th class="r">Team-Low Rounds</th></tr></thead><tbody>${rows}</tbody></table></div>`:mem?`<div class="memcard"><b>In Loving Memory</b><span>Member of the ${p.seasons.map(x=>x.yr).join(' & ')} Redhawk Varsity Team</span></div>`:'<p class="sub">No round-by-round stats on file for his seasons; honors are listed below.</p>'}
- ${allHon.length?`<h2 style="margin-top:26px">Honors</h2><ul class="list">${[...new Set(p.aw.map(a=>a.yr))].sort((a,b)=>b-a).map(y=>`<li><span>${esc(awBy(y).join(' · '))}</span><span>${y}</span></li>`).join('')}</ul>`:''}
- ${rdByYr.length?`<h2 style="margin-top:26px">Every Round</h2><p class="sub">Exhibition rounds count toward his own averages but never toward program records. Like a scorecard, under-par rounds are circled (double circle = 3 or more under).</p>${rdByYr.map(k=>{const [y,l]=k.split('|').map(Number);const rs=p.rounds.filter(r=>r[0]===y&&r[1]===l).map((r,i)=>[r,i]).sort((A,B)=>stage(A[0])-stage(B[0])||A[1]-B[1]).map(x=>x[0]);return `<details><summary>${y} · ${rs.length} Round${rs.length===1?'':'s'}</summary><div class="scroll"><table class="t"><thead><tr><th>Event</th><th class="r">Holes</th><th class="r">Score</th><th class="r">To Par</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(evLabel(r[0],r[3]))}${r[7]?'<span class="xh">EXH</span>':''}${r[11]?` <span class="xh">${esc(r[11])}</span>`:''}</td><td class="r">${r[4]}</td><td class="r">${sk(r[5],r[6]!=null?r[5]-r[6]:null)}</td><td class="r ${tpc(r[6]!=null?r[5]-r[6]:null)}">${r[6]!=null?tp(r[5]-r[6]):'–'}</td></tr>`).join('')}</tbody></table></div></details>`}).join('')}`:''}
+ <div class="jump" aria-label="Jump to section"><button type="button" data-jump="j-avg">Scoring by Season</button><button type="button" data-jump="j-sbs">Season by Season</button>${allHon.length?'<button type="button" data-jump="j-hon">Honors</button>':''}${rdByYr.length?'<button type="button" data-jump="j-rds">Every Round</button>':''}</div>
+ <h2 id="j-avg">Scoring Average by Season</h2><div class="fig" id="fig"><svg></svg></div>
+ <h2 id="j-sbs" style="margin-top:22px">Season by Season</h2><div class="scroll"><table class="t"><thead><tr><th>Season</th><th class="r">Rounds</th><th class="r">9-Hole Avg</th><th class="r">Low 9</th><th class="r">18-Hole Avg</th><th class="r">Low 18</th><th class="r hide-xs">Team-Low Rounds</th></tr></thead><tbody>${rows}</tbody></table></div>`:mem?`<div class="memcard"><b>In Loving Memory</b><span>Member of the ${p.seasons.map(x=>x.yr).join(' & ')} Redhawk Varsity Team</span></div>`:'<p class="sub">No round-by-round stats on file for his seasons; honors are listed below.</p>'}
+ ${allHon.length?`<h2 id="j-hon" style="margin-top:26px">Honors</h2><ul class="list">${[...new Set(p.aw.map(a=>a.yr))].sort((a,b)=>b-a).map(y=>`<li><span>${esc(awBy(y).join(' · '))}</span><span>${y}</span></li>`).join('')}</ul>`:''}
+ ${rdByYr.length?`<h2 id="j-rds" style="margin-top:26px">Every Round</h2><p class="sub">Exhibition rounds count toward his own averages but never toward program records. Like a scorecard, under-par rounds are circled (double circle = 3 or more under).</p>${rdByYr.map(k=>{const [y,l]=k.split('|').map(Number);const rs=p.rounds.filter(r=>r[0]===y&&r[1]===l).map((r,i)=>[r,i]).sort((A,B)=>stage(A[0])-stage(B[0])||A[1]-B[1]).map(x=>x[0]);return `<details><summary>${y} · ${rs.length} Round${rs.length===1?'':'s'}</summary><div class="scroll"><table class="t"><thead><tr><th>Event</th><th class="r hide-xs">Holes</th><th class="r">Score</th><th class="r">To Par</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(evLabel(r[0],r[3]))}${r[7]?'<span class="xh">EXH</span>':''}${r[11]?` <span class="xh">${esc(r[11])}</span>`:''}</td><td class="r hide-xs">${r[4]}</td><td class="r">${sk(r[5],r[6]!=null?r[5]-r[6]:null)}</td><td class="r ${tpc(r[6]!=null?r[5]-r[6]:null)}">${r[6]!=null?tp(r[5]-r[6]):'–'}</td></tr>`).join('')}</tbody></table></div></details>`}).join('')}`:''}
 </div></section>`+footer();
+  app.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'}));
   if(hasStats){const fig=document.getElementById('fig'),s=fig.querySelector('svg');
     const pts=h=>p.seasons.filter(x=>x['n'+h]).map(x=>({yr:x.yr,lv:x.lv,v:x['s'+h]/x['n'+h]}));
     const draw=()=>{const W=s.clientWidth,H=s.clientHeight,narrow=W<520;const ys=[...new Set(p.seasons.map(x=>x.yr))].sort((a,b)=>a-b);
@@ -548,7 +569,7 @@ function season(y){
  ${aw.length?`<h2>Honors</h2><ul class="list" style="margin-bottom:24px">${aw.map(x=>`<li><span>${linkName(x.n)}</span><span>${esc(x.h.join(' · '))}</span></li>`).join('')}</ul>`:''}
  ${(()=>{const nc=(D.CL||[]).filter(c=>c[0]===y).length,nv=(D.VID||[]).filter(v=>v[0]===y).length,np=(D.VP||[]).filter(v=>v[0]===y).length;if(!nc&&!nv&&!np)return '';const parts=[nv?`${nv} NCTV17 Video${nv===1?'':'s'}`:'',np?'Video Highlights PDF':'',nc?'Newspaper Clippings':''].filter(Boolean);return `<a class="mlink" href="#media-${y}"><span>${esc(parts.join(' · '))}</span><b>See ${y} Media →</b></a>`})()}
  ${res.length?`<h2>Schedule &amp; Results</h2><div class="scroll" style="margin-bottom:24px"><table class="t"><thead><tr><th>Event</th><th class="r">Holes</th><th class="r">Score</th><th class="r">To Par</th><th class="r">Result</th></tr></thead><tbody>${res.map(t=>`<tr><td>${esc(evLabel(y,t[2]))}${t[7]==='Match Play'?' <span class="xh">Match Play</span>':''}</td><td class="r">${t[3]??'–'}</td><td class="r">${t[4]??'–'}</td><td class="r ${tpc(t[4]!=null&&t[5]!=null?t[4]-t[5]:null)}">${t[4]!=null&&t[5]!=null?tp(t[4]-t[5]):'–'}</td><td class="r">${esc(result(t))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No match results on file for this season.</p>'}
- ${rows.length?`<h2>Varsity Roster &amp; Stats</h2><div class="scroll"><table class="t"><thead><tr><th>Golfer</th><th class="r">Rounds</th><th class="r">9-Hole Avg</th><th class="r">Low 9</th><th class="r">18-Hole Avg</th><th class="r">Low 18</th><th class="r">Team-Low Rounds</th></tr></thead><tbody>${rows.map(({p,s})=>MEMORIAL.has(p.name)&&!s.rd?`<tr><td>${plink(p)}</td><td colspan="6" class="mem">In Loving Memory</td></tr>`:`<tr><td>${plink(p)}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r">${s.first}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${rows.length?`<h2>Varsity Roster &amp; Stats</h2><div class="scroll"><table class="t"><thead><tr><th>Golfer</th><th class="r">Rounds</th><th class="r">9-Hole Avg</th><th class="r">Low 9</th><th class="r">18-Hole Avg</th><th class="r">Low 18</th><th class="r hide-xs">Team-Low Rounds</th></tr></thead><tbody>${rows.map(({p,s})=>MEMORIAL.has(p.name)&&!s.rd?`<tr><td>${plink(p)}</td><td colspan="6" class="mem">In Loving Memory</td></tr>`:`<tr><td>${plink(p)}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r hide-xs">${s.first}</td></tr>`).join('')}</tbody></table></div>`:''}
 </div></section>`+footer();
 }
 
@@ -620,8 +641,10 @@ function route(){
   document.querySelectorAll('.nav [data-r]').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(h.startsWith('p-'))player(bySlug[h.slice(2)]);else if(h.startsWith('s-'))season(+h.slice(2));else if(h==='seasons')seasons();else if(h==='honors')honorsPage();else if(h.startsWith('media'))mediaPage(h.slice(6));else if(h==='records')records();else if(h==='players')players();else home();
   window.scrollTo(0,0);
+  const T='Redhawk Boys Golf';const pl=h.startsWith('p-')&&bySlug[h.slice(2)];document.title=pl?pl.name+' · '+T:h.startsWith('s-')?h.slice(2)+' Season · '+T:{records:'Record Book',players:'Players',seasons:'Seasons',honors:'Honors'}[h]?{records:'Record Book',players:'Players',seasons:'Seasons',honors:'Honors'}[h]+' · '+T:h.startsWith('media')?'Media · '+T:'Naperville Central Boys Golf · History & Records';
 }
 window.addEventListener('hashchange',route);
+{const tb=document.createElement('button');tb.type='button';tb.className='totop';tb.setAttribute('aria-label','Back to top');tb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';tb.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(tb);window.addEventListener('scroll',()=>tb.classList.toggle('show',window.scrollY>700),{passive:true})}
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;build();route()}).catch(e=>{app.innerHTML=`<p class="band">The record book couldn't load (${esc(e.message)}). Reload the page to try again.</p>`});
 }
 </script>
