@@ -371,7 +371,7 @@ function home(){
  <div class="bests" aria-label="Varsity program bests"><div class="bh"><h2>Varsity Program Bests</h2><span>Through 2026</span></div>${rows}
 </div></section>
 <section class="band"><div class="wrap">
- <h2>The Program at a Glance</h2><p class="sub">The program’s biggest milestones at a glance: conference titles, postseason titles and trips to State. Totals before 2000 are based on partial records and newspaper archives.</p>
+ <h2>The Program at a Glance</h2><p class="sub">The program’s biggest milestones at a glance: conference titles, postseason titles and trips to State. Records before 2000 were pieced together from coaches’ files and newspaper archives, so some may be incomplete.</p>
  <div class="stats">${PROG.figs.map(([b,s,e,e2])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span><em>${esc(e)}</em>${e2?`<em>${esc(e2)}</em>`:''}</div>`).join('')}</div>
 </div></section>
 <section class="band dark"><div class="wrap">
