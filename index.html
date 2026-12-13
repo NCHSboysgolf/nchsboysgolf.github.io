@@ -294,6 +294,7 @@ details .scroll{padding:0 14px 12px}
 h2[id]{scroll-margin-top:84px}
 .totop{position:fixed;right:18px;bottom:18px;z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}.totop.show{opacity:1;pointer-events:auto}
 @media(max-width:600px){.hide-xs{display:none}}
+a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}a.sc:hover,a.sc:focus-visible{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.35)}.sc .go{display:block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}.dark .sc.best .go{color:#fff}.dark a.sc:not(.best):hover{border-color:var(--red)}
 </style>
 
 <script>
@@ -380,8 +381,8 @@ function home(){
   const best=[['Individual Scoring Records',[['Low 9-Hole Score','r9'],['Season 9-Hole Average','s9'],['Career 9-Hole Average','c9'],['Low 18-Hole Score','r18'],['Season 18-Hole Average','s18'],['Career 18-Hole Average','c18']]],['Team Scoring Records',[['Team Low 9-Hole Score','t9'],['Team Season 9-Hole Average','ta9'],['Team Low 18-Hole Score','t18']]]];
   const rows=best.map(([g,items])=>`<div class="bgrp">${g}</div><div class="bcards">`+items.map(([lab,c])=>{const o=list(c,0,'all')[0];if(!o)return'';return `<div class="bcard"><div class="bt"><i>${lab}</i><span>${esc(String(o.yr))}</span></div><div class="bv">${esc(o.val)} <span class="${tpc(o.tp)}">(${tp(o.tp,o.d)})</span></div><div class="bn">${o.team?(o.ev!=null?esc(o.ev):'Varsity Team'):plink(o.p)}</div><div class="bx">${esc(o.team?(o.ev!=null?(o.course||''):o.n+' Team Scores'):(o.ev!=null?o.ev:(o.n?o.n+' Rounds':''))).split(' · ').join('<br>')}</div></div>`}).join('')+'</div>').join('');
   const yrs=D.C.map(r=>r[0]),y0=1956,y1=2026;
-  const pins=PROG.state.map(([y,pl])=>`<span class="dot${pl==='3rd'?' big':''}" style="left:${(y-y0)/(y1-y0)*100}%" title="${y} · ${esc(pl)}"></span>`).join('');
-  const cards=PROG.state.map(([y,pl,sc])=>`<div class="sc${pl==='3rd'?' best':''}"><b>${y}</b><span>${esc(pl)} Place</span><small>${+sc>1000?'Spring & Fall Seasons That Year':'Team Total '+esc(sc)}</small></div>`).join('');
+  const pins=PROG.state.map(([y,pl])=>`<a href="#s-${y}" class="dot${pl==='3rd'?' big':''}" style="left:${(y-y0)/(y1-y0)*100}%" title="${y} · ${esc(pl)}" aria-label="${y} season, ${esc(pl)} at State"></a>`).join('');
+  const cards=PROG.state.map(([y,pl,sc])=>{const tg='a';return `<${tg} class="sc${pl==='3rd'?' best':''}"${tg==='a'?` href="#s-${y}" aria-label="See the ${y} season"`:''}><b>${y}</b><span>${esc(pl)} Place</span><small>${+sc>1000?'Spring & Fall Seasons That Year':'Team Total '+esc(sc)}</small>${tg==='a'?'<i class="go">See Season →</i>':''}</${tg}>`}).join('');
   const ticks=[1960,1970,1980,1990,2000,2010,2020].map(y=>`<span class="yr" style="left:${(y-y0)/(y1-y0)*100}%">${y}</span>`).join('');
   app.innerHTML=`
 <section class="hero band"><div class="wrap">
