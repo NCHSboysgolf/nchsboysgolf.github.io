@@ -44,7 +44,7 @@ button,select,input{font:inherit;font-size:16px}
 .meet .mbtn button{background:transparent;border:1px solid var(--ink);color:var(--ink)}
 .hsearch{margin-top:24px}.hsearch label{display:block;font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}.hsbox{position:relative}.hsbox input{width:100%;font:inherit;font-size:18px;padding:13px 16px;border-radius:8px;border:0;color:#111;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}.hres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5;overflow:hidden}.hres a{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;color:#111;text-decoration:none;border-top:1px solid #eee}.hres a:first-child{border-top:0}.hres a:hover,.hres a.on{background:#f6e7ea}.hres small{color:#666}.hres .none{padding:10px 16px;color:#666}.hsmall{font-size:14px;margin-top:8px;opacity:.92}.hsmall a{color:#fff;font-weight:700}.snap{margin-top:26px}.snh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.snh span{font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.snh a{color:#fff;font-size:15px;font-weight:700;white-space:nowrap}.snap .figs{margin-top:10px;gap:10px}.snap .figs div{border-top:4px solid #0d0d0d;padding:9px 14px 11px;border-radius:6px;background:#fff;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.18)}.snap .figs span{color:#555;opacity:1;font-weight:600}.snap .figs b{font-size:clamp(24px,2.6vw,30px)}
 .hh{display:table;text-align:center}
-.tile .rkb{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:3px 8px}
+.tile .rkb{display:block;width:fit-content;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:4px;padding:3px 8px}
 </style>
 </head>
 <body>
@@ -452,7 +452,8 @@ function player(p){
   if(!p){app.innerHTML=`<section class="band"><div class="wrap"><h1>Golfer not found</h1><p><a href="#players">Back to all players</a></p></div></section>`;return}
   const lvs=p.lvls.length?p.lvls:[0];const main=0,c=p.car[0];
   const rank=(cat,lv)=>{const L=list(cat,lv,'all');const o=L.find(x=>x.p===p);return o?(o.tie?'T-':'')+o.rk:null};
-  const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:'')],[c.l9??'–','Best 9 Holes'],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:'')],[c.l18??'–','Best 18 Holes'],[c.first,'Team-Low Rounds']];
+  const rrk=(cat,v)=>{if(v==null)return'';const o=list(cat,main,'all').find(x=>x.p===p&&String(x.val)===String(v));return o?` · #${(o.tie?'T-':'')+o.rk} All-Time`:''};
+  const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:'')],[c.l9??'–','Best 9 Holes'+rrk('r9',c.l9)],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:'')],[c.l18??'–','Best 18 Holes'+rrk('r18',c.l18)],[c.first,'Team-Low Rounds']];
   const awBy=y=>p.aw.filter(a=>a.yr===y).flatMap(honors);
   const hasStats=p.seasons.some(x=>x.rd>0),mem=MEMORIAL.has(p.name);
   const rows=p.seasons.slice().reverse().map(s=>`<tr><td>${s.yr}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r">${s.first}</td></tr>`).join('');
