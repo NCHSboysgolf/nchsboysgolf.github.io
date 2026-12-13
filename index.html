@@ -391,7 +391,7 @@ const shortYr=y=>{y=String(y);return y.includes('–')?"'"+y.slice(2,4)+"–'"+y
 const scoreTp=([v,d])=>`${v} <span class="${d<0?'under':''}">(${d===0?'E':(d>0?'+':'−')+Math.abs(d)})</span>`;
 const stage=r=>{const e=String(r[3]),t=String(r[10]||'');if(/^(ihsa )?state/i.test(e)||t==='State')return 4;if(/^(ihsa )?sect(ional)?\b/i.test(e)||t==='Sectional')return 3;if(/^(ihsa )?reg(ional)?\b/i.test(e)||t==='Regional')return 2;if(/^(dvc|conference tournament|conf\.? tourn)/i.test(e))return 1;return 0};
 const linkName=n=>{const p=bySlug[slug(n)];return p?plink(p):esc(n)};
-const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Golf · History &amp; Records</b><br>Records through the 2026 season, from the program's History &amp; Records file. Full round-by-round stats exist for 1983–1988, 1995–1996 and 2000 to today; other seasons are partial and partly from newspaper archives. Corrections or additions: contact Head Coach Brad Neubauer at <a href="mailto:bneubauer@naperville203.org" style="color:#fff">bneubauer@naperville203.org</a>.</div></footer>`;
+const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Golf · History &amp; Records</b><br>Help us complete the record book. Stats are complete for 1983–1988, 1995–1996 and 2000 to today; other seasons come from coaches’ files and newspaper archives and may be missing results. If you have scores, clippings or photos from any season, contact Head Coach Brad Neubauer at <a href="mailto:bneubauer@naperville203.org" style="color:#fff">bneubauer@naperville203.org</a>.</div></footer>`;
 
 function records(){
   const yrs=[...new Set(D.C.map(r=>r[0]).concat(D.T.map(t=>t[0])))].sort((a,b)=>b-a);
