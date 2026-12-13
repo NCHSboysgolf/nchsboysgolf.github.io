@@ -328,7 +328,7 @@ function build(){
 const last=n=>{const w=n.split(' ');return w[w.length-1]+' '+w.slice(0,-1).join(' ')};
 
 /* ---------- record lists ---------- */
-const CATS=[['s9','Season Average · 9 Holes','Min. 6 Rounds'],['s18','Season Average · 18 Holes','Min. 3 Rounds'],['c9','Career Average · 9 Holes','Min. 15 Rounds'],['c18','Career Average · 18 Holes','Min. 6 Rounds'],['r9','Lowest 9-Hole Round',''],['r18','Lowest 18-Hole Round',''],['t9','Best Team Score · 9 Holes','4 Lowest Scores'],['t18','Best Team Score · 18 Holes','4 Lowest Scores'],['ta9','Season Team Average · 9 Holes','Min. 3 Scores'],['ta18','Season Team Average · 18 Holes','Min. 2 Scores'],['st18','State Finals · Best 18-Hole Round',''],['st36','State Finals · Best 36-Hole Total','']];
+const CATS=[['s9','Season Average · 9 Holes','Min. 6 Rounds'],['s18','Season Average · 18 Holes','Min. 3 Rounds'],['c9','Career Average · 9 Holes','Min. 15 Rounds'],['c18','Career Average · 18 Holes','Min. 6 Rounds'],['r9','Lowest 9-Hole Round',''],['r18','Lowest 18-Hole Round',''],['t9','Best Team Score · 9 Holes','4 Lowest Scores'],['t18','Best Team Score · 18 Holes','4 Lowest Scores'],['ta9','Team Season Average · 9 Holes','Min. 3 Scores'],['ta18','Team Season Average · 18 Holes','Min. 2 Scores'],['st18','State Finals · Best 18-Hole Round',''],['st36','State Finals · Best 36-Hole Total','']];
 const seasonsOnly=new Set(['c9','c18']);
 function list(cat,lv,yr){
   let out=[];const Y=yr==='all'?null:+yr;
@@ -358,7 +358,7 @@ const plink=p=>p?`<a href="#p-${esc(p.slug)}">${esc(p.name)}</a>`:'';
 
 /* ---------- views ---------- */
 function home(){
-  const best=[['Individual Scoring Records',[['Low 9-Hole Score','r9'],['Season 9-Hole Average','s9'],['Career 9-Hole Average','c9'],['Low 18-Hole Score','r18'],['Season 18-Hole Average','s18'],['Career 18-Hole Average','c18']]],['Team Scoring Records',[['Team Low 9-Hole Score','t9'],['Season Team 9-Hole Average','ta9'],['Team Low 18-Hole Score','t18']]]];
+  const best=[['Individual Scoring Records',[['Low 9-Hole Score','r9'],['Season 9-Hole Average','s9'],['Career 9-Hole Average','c9'],['Low 18-Hole Score','r18'],['Season 18-Hole Average','s18'],['Career 18-Hole Average','c18']]],['Team Scoring Records',[['Team Low 9-Hole Score','t9'],['Team Season 9-Hole Average','ta9'],['Team Low 18-Hole Score','t18']]]];
   const rows=best.map(([g,items])=>`<div class="bgrp">${g}</div><div class="bcards">`+items.map(([lab,c])=>{const o=list(c,0,'all')[0];if(!o)return'';return `<div class="bcard"><div class="bt"><i>${lab}</i><span>${esc(String(o.yr))}</span></div><div class="bv">${esc(o.val)} <span class="${tpc(o.tp)}">(${tp(o.tp,o.d)})</span></div><div class="bn">${o.team?(o.ev!=null?esc(o.ev):'Varsity Team'):plink(o.p)}</div><div class="bx">${esc(o.team?(o.ev!=null?(o.course||''):o.n+' Team Scores'):(o.ev!=null?o.ev:(o.n?o.n+' Rounds':''))).split(' · ').join('<br>')}</div></div>`}).join('')+'</div>').join('');
   const yrs=D.C.map(r=>r[0]),y0=1956,y1=2026;
   const pins=PROG.state.map(([y,pl])=>`<span class="dot${pl==='3rd'?' big':''}" style="left:${(y-y0)/(y1-y0)*100}%" title="${y} · ${esc(pl)}"></span>`).join('');
