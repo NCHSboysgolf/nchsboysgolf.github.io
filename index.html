@@ -44,6 +44,8 @@ button,select,input{font:inherit;font-size:16px}
 .meet .mbtn button{background:transparent;border:1px solid var(--ink);color:var(--ink)}
 .hsearch{margin-top:24px}.hsearch label{display:block;font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}.hsbox{position:relative}.hsbox input{width:100%;font:inherit;font-size:18px;padding:13px 16px;border-radius:8px;border:0;color:#111;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}.hres{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:5;overflow:hidden}.hres a{display:flex;justify-content:space-between;gap:10px;padding:10px 16px;color:#111;text-decoration:none;border-top:1px solid #eee}.hres a:first-child{border-top:0}.hres a:hover,.hres a.on{background:#f6e7ea}.hres small{color:#666}.hres .none{padding:10px 16px;color:#666}.hsmall{font-size:14px;margin-top:8px;opacity:.92}.hsmall a{color:#fff;font-weight:700}.snap{margin-top:26px}.snh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.snh span{font-size:20px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.snh a{color:#fff;font-size:15px;font-weight:700;white-space:nowrap}.snap .figs{margin-top:10px;gap:10px}.snap .figs div{border-top:4px solid #0d0d0d;padding:9px 14px 11px;border-radius:6px;background:#fff;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.18)}.snap .figs span{color:#555;opacity:1;font-weight:600}.snap .figs b{font-size:clamp(24px,2.6vw,30px)}
 .hh{display:table;text-align:center}
+.rqs{min-height:1.4em;margin:6px 0 0;font-size:15px;color:var(--mute)}.rqs a{font-weight:700}
+.t tr.hit td{background:rgba(255,206,60,.38)}.pcard.hit{box-shadow:0 0 0 4px #ffce3c}
 </style>
 </head>
 <body>
@@ -396,9 +398,11 @@ const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Go
 function records(){
   const yrs=[...new Set(D.C.map(r=>r[0]).concat(D.T.map(t=>t[0])))].sort((a,b)=>b-a);
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Record Book</h1><p class="sub">This page denotes the Top 25 Varsity golfers and Team Scores based on the category you select below. The scores are ranked against par.</p>
- <div class="ctrl"><label for="cat">Category<select id="cat">${CATS.map(c=>`<option value="${c[0]}"${c[0]===state.cat?' selected':''}>${c[1]}</option>`).join('')}</select></label>
- <label for="yr">Season<select id="yr"><option value="all">All-Time</option>${yrs.map(y=>`<option${String(y)===state.yr?' selected':''}>${y}</option>`).join('')}</select></label></div>
+ <h1 class="pt">Record Book</h1><p class="sub">The top 25 varsity golfers and team scores in each category, ranked against par. Pick a category below, then choose All-Time or any single season to see that year’s leaders.</p>
+ <div class="ctrl"><label for="cat">Choose a Record<select id="cat">${CATS.map(c=>`<option value="${c[0]}"${c[0]===state.cat?' selected':''}>${c[1]}</option>`).join('')}</select></label>
+ <label for="yr">All-Time or Single Season<select id="yr"><option value="all">All-Time</option>${yrs.map(y=>`<option${String(y)===state.yr?' selected':''}>${y}</option>`).join('')}</select></label>
+ <label for="rq" style="flex:1 1 14em">Find a Golfer in This List<input id="rq" type="search" placeholder="Type a name…" autocomplete="off"></label></div>
+ <p class="rqs" id="rqs" aria-live="polite"></p>
  <div id="out"></div></div></section>`+footer();
   const draw=()=>{const c=CATS.find(c=>c[0]===state.cat),L=list(state.cat,state.lv,seasonsOnly.has(state.cat)?'all':state.yr);document.getElementById('yr').disabled=seasonsOnly.has(state.cat);
     const o=document.getElementById('out');if(!L.length){o.innerHTML=`<p class="empty">No ${esc(LV[state.lv])} entries for this category${state.yr!=='all'?' in '+esc(state.yr):''}.</p>`;return}
@@ -407,9 +411,18 @@ function records(){
     const rkTxt=x=>(x.tie?'T-':'')+x.rk;
     const sub=x=>isTeam?(x.course||(x.n?x.n+' Scores':'')):(x.ev!=null?x.ev:(x.n?x.n+' Rounds':''));
     o.innerHTML=`<div class="podhd"><span class="pt2">${esc(c[1])}</span>${c[2]?`<span>${esc(c[2])}</span>`:''}</div>
-<div class="podium">${pod.map((x,i)=>`<div class="pcard${i===0&&x.rk===1?' first':''}"><div class="prk">${rkTxt(x)}${i===0&&x.rk===1?FLAG:''}</div><div class="pbody"><div class="plab">${x.rk===1?(state.yr!=='all'&&!seasonsOnly.has(state.cat)?'#1 in '+esc(state.yr):'#1 All-Time'):''}</div><div class="pv">${esc(x.val)} <span class="${tpc(x.tp)}">(${tp(x.tp,x.d)})</span></div><div class="pn">${isTeam?esc(x.ev??'Season'):plink(x.p)} · ${esc(x.yr)}</div>${sub(x)?`<div class="px">${esc(sub(x))}</div>`:''}</div></div>`).join('')}</div>
+<div class="podium">${pod.map((x,i)=>`<div class="pcard${i===0&&x.rk===1?' first':''}" data-n="${isTeam?'':esc(x.p.name.toLowerCase())}"><div class="prk">${rkTxt(x)}${i===0&&x.rk===1?FLAG:''}</div><div class="pbody"><div class="plab">${x.rk===1?(state.yr!=='all'&&!seasonsOnly.has(state.cat)?'#1 in '+esc(state.yr):'#1 All-Time'):''}</div><div class="pv">${esc(x.val)} <span class="${tpc(x.tp)}">(${tp(x.tp,x.d)})</span></div><div class="pn">${isTeam?esc(x.ev??'Season'):plink(x.p)} · ${esc(x.yr)}</div>${sub(x)?`<div class="px">${esc(sub(x))}</div>`:''}</div></div>`).join('')}</div>
 ${rest.length?`<h3 class="resthd">${esc(ord(rest[0].rk))}–25th</h3><div class="scroll"><table class="t"><thead><tr><th>#</th><th>${isTeam?'Event':'Golfer'}</th><th>${seasonsOnly.has(state.cat)?'Seasons':'Season'}</th>${hasEv&&!isTeam?'<th class="hide-s">Event</th>':''}${hasN?`<th class="r">${isTeam?'Scores':'Rounds'}</th>`:''}<th class="r">${/avg|average/i.test(c[1])?'Average':'Score'}</th><th class="r">To Par</th></tr></thead><tbody>
-${rest.map(x=>`<tr><td>${x.tie?'T-':''}${x.rk}</td><td>${isTeam?esc(x.ev??'Season'):plink(x.p)}</td><td>${esc(x.yr)}</td>${hasEv&&!isTeam?`<td class="hide-s">${esc(x.ev)}</td>`:''}${hasN?`<td class="r">${x.n}</td>`:''}<td class="r">${/avg|average/i.test(c[1])?esc(x.val):sk(x.val,x.tp)}</td><td class="r ${tpc(x.tp)}">${tp(x.tp,x.d)}</td></tr>`).join('')}</tbody></table></div>`:''}`};
+${rest.map(x=>`<tr data-n="${isTeam?'':esc(x.p.name.toLowerCase())}"><td>${x.tie?'T-':''}${x.rk}</td><td>${isTeam?esc(x.ev??'Season'):plink(x.p)}</td><td>${esc(x.yr)}</td>${hasEv&&!isTeam?`<td class="hide-s">${esc(x.ev)}</td>`:''}${hasN?`<td class="r">${x.n}</td>`:''}<td class="r">${/avg|average/i.test(c[1])?esc(x.val):sk(x.val,x.tp)}</td><td class="r ${tpc(x.tp)}">${tp(x.tp,x.d)}</td></tr>`).join('')}</tbody></table></div>`:''}`;hl(false)};
+  const hl=(scroll)=>{const q=(document.getElementById('rq').value||'').trim().toLowerCase(),st=document.getElementById('rqs'),c=CATS.find(c=>c[0]===state.cat),L=list(state.cat,state.lv,seasonsOnly.has(state.cat)?'all':state.yr),team=L.length&&L[0].team;
+    const inp=document.getElementById('rq');inp.disabled=!!team;inp.placeholder=team?'Golfer categories only':'Type a name…';
+    const els=[...document.querySelectorAll('#out [data-n]')];els.forEach(e=>e.classList.remove('hit'));
+    if(!q||team){st.innerHTML='';return}
+    const hits=els.filter(e=>e.dataset.n&&e.dataset.n.includes(q));hits.forEach(e=>e.classList.add('hit'));
+    if(hits.length){st.innerHTML=`${hits.length} match${hits.length===1?'':'es'} highlighted below. Click a name to open his player page.`;if(scroll)hits[0].scrollIntoView({behavior:'smooth',block:'center'});return}
+    const ps=P.filter(p=>p.name.toLowerCase().includes(q)).slice(0,3);
+    st.innerHTML=ps.length?`Not in this top 25: ${ps.map(p=>`<a href="#p-${esc(p.slug)}">${esc(p.name)} →</a>`).join(' · ')}`:'No golfer found. Try a last name.'};
+  let rqt;app.querySelector('#rq').oninput=()=>{clearTimeout(rqt);rqt=setTimeout(()=>hl(true),250)};
   app.querySelector('#cat').onchange=e=>{state.cat=e.target.value;draw()};
   app.querySelector('#yr').onchange=e=>{state.yr=e.target.value;draw()};
   draw();
