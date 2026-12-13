@@ -451,7 +451,7 @@ function player(p){
   if(!p){app.innerHTML=`<section class="band"><div class="wrap"><h1>Golfer not found</h1><p><a href="#players">Back to all players</a></p></div></section>`;return}
   const lvs=p.lvls.length?p.lvls:[0];const main=0,c=p.car[0];
   const rank=(cat,lv)=>{const L=list(cat,lv,'all');const o=L.find(x=>x.p===p);return o?(o.tie?'T-':'')+o.rk:null};
-  const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:'')],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:'')],[c.l9??'–','Best 9 Holes'],[c.l18??'–','Best 18 Holes'],[c.first,'Team-Low Rounds']];
+  const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:'')],[c.l9??'–','Best 9 Holes'],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:'')],[c.l18??'–','Best 18 Holes'],[c.first,'Team-Low Rounds']];
   const awBy=y=>p.aw.filter(a=>a.yr===y).flatMap(honors);
   const hasStats=p.seasons.some(x=>x.rd>0),mem=MEMORIAL.has(p.name);
   const rows=p.seasons.slice().reverse().map(s=>`<tr><td>${s.yr}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r">${s.first}</td></tr>`).join('');
