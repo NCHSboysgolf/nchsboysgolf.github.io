@@ -317,6 +317,19 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 .arch .al a{font-weight:700;color:#b30e29;text-decoration:none}.arch .al a:hover{text-decoration:underline}
 .arch .al button{margin-left:auto;font:inherit;font-weight:700;background:#1a1a1a;color:#fff;border:0;border-radius:999px;padding:7px 15px;cursor:pointer}
 @media (max-width:600px){.arch .row{flex-direction:column;gap:4px}.arch .al button{margin-left:0}.arch .ak span:last-child{display:none}}
+
+/* team photos */
+.phr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.ph.sp{padding-top:clamp(16px,2vw,24px);padding-bottom:clamp(16px,2vw,24px)}.ph.sp .wrap{align-items:center}.ph.sp h1{font-size:clamp(32px,4vw,44px)}.ph.sp p{margin-top:4px}
+.tthumb{display:block;background:#fff;padding:5px 5px 4px;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:rotate(2deg);transition:transform .15s;cursor:zoom-in;border:0;font:inherit}
+.tthumb:hover,.tthumb:focus-visible{transform:rotate(0) translateY(-3px) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.6)}
+.tthumb img{display:block;width:160px;height:100px;object-fit:cover}
+.tthumb{position:relative}.tthumb .sc-cap{display:flex;align-items:stretch;margin-top:5px;border:1.5px solid #1a1a1a;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1;color:#222;white-space:nowrap}.tthumb .sc-cap b{background:var(--red);color:#fff;padding:4px 5px}.tthumb .sc-cap em{font-style:normal;padding:4px 5px;flex:1;text-align:left}.tthumb .sc-cap u{text-decoration:none;border-left:1.5px solid #1a1a1a;padding:4px 5px;color:var(--red)}
+.tthumb .view{display:none;position:absolute;top:10px;left:10px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.72);color:#fff;padding:3px 8px;border-radius:999px}.tthumb:hover .view,.tthumb:focus-visible .view{display:block}
+@media(max-width:600px){.tthumb img{width:130px;height:82px}.tthumb .sc-cap{font-size:8px}.tthumb .sc-cap b,.tthumb .sc-cap em,.tthumb .sc-cap u{padding:3px 3px}}
+.lbox{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.lbox img{max-width:min(1200px,96vw);max-height:84vh;border:6px solid #fff;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.lbox p{color:#ddd;margin:12px 0 0;font-size:14px;text-align:center}
 </style>
 
 <script>
@@ -585,7 +598,7 @@ function season(y){
   const aw=D.A.filter(a=>a[0]===y).map(a=>({n:a[1],h:honors({ac:a[2],poy:a[3],rw:a[4],st:a[5],mvp:a[6],med:a[7],dvc:a[8],reg:a[9],sec:a[10]})})).filter(x=>x.h.length);
   const res=s.ts.map((t,i)=>[t,i]).sort((A,B)=>stage([0,0,0,A[0][2],0,0,0,0,0,0,A[0][7]])-stage([0,0,0,B[0][2],0,0,0,0,0,0,B[0][7]])||A[1]-B[1]).map(x=>x[0]);
   const result=t=>{const W=+t[9]||0,L=+t[10]||0,T=+t[11]||0;if(W+L+T>1)return `${W}–${L}${T?'–'+T:''} Record`;if(t[9]==='1')return `W ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[10]==='1')return `L ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[11]==='1')return `T ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[12]!=null)return ord(t[12])+(t[13]?' of '+t[13]:'');return ''};
-  app.innerHTML=`<section class="ph band"><div class="wrap"><div><a class="back" href="#seasons">← All Seasons</a><h1>${y} Season</h1><p>Head Coach ${esc(s.coach)}</p><div class="tags" style="margin-top:10px">${s.tags.map(t=>`<span class="tag gold">${esc(t)}</span>`).join('')}</div></div>
+  app.innerHTML=`<section class="ph band sp"><div class="wrap"><div><a class="back" href="#seasons">← All Seasons</a><h1>${y} Season</h1><p>Head Coach ${esc(s.coach)}</p><div class="tags" style="margin-top:10px">${s.tags.map(t=>`<span class="tag gold">${esc(t)}</span>`).join('')}</div></div>
  <div style="display:flex;gap:8px" class="hide-s">${y>1956?`<a class="back" href="#s-${y-1}">← ${y-1}</a>`:''}${y<2026?`<a class="back" href="#s-${y+1}">${y+1} →</a>`:''}</div></div></section>
 <section class="band"><div class="wrap">
  <div class="tiles">${tiles.map(t=>`<div class="tile"><b>${esc(t[0])}${t[2]&&/Average/.test(t[1])?` <span class="${tpc(+t[2].replace('−','-'))}" style="font-size:.6em">(${esc(t[2])})</span>`:''}</b><span>${esc(t[1])}${t[2]&&!/Average/.test(t[1])?' · '+esc(t[2]):''}</span></div>`).join('')}</div>
@@ -683,7 +696,11 @@ function archMoments(){
 function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.random()*ARCH.length)}while(ARCH.length>1&&i===archLast);archLast=i;const m=ARCH[i];const cl=(D.CL||[]).find(c=>c[0]===m.y);
   el.innerHTML=`<div class="arch"><div class="ak"><span>From the Archive</span><span>${ARCH.length} Moments on File</span></div><div class="row"><div class="ay">${m.y}</div><div><div class="ah">${m.h}</div><p class="ab">${m.b}</p></div></div><div class="al"><a href="#s-${m.y}">See the ${m.y} Season →</a>${cl?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Read the ${m.y} Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>`;
   el.querySelector('#archNext').onclick=()=>renderArch(el)}
+
+function openPhoto(y){const d=document.createElement('div');d.className='lbox';d.setAttribute('role','dialog');d.setAttribute('aria-label',y+' team photo');d.innerHTML=`<img src="assets/team/${y}.jpg" alt="${y} Naperville Central boys golf team photo"><p>${y} Team Photo · From the ${y} yearbook · Tap or click anywhere to close</p>`;const close=()=>{d.remove();removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};d.onclick=close;addEventListener('keydown',k);document.body.append(d)}
+const TEAMPICS=[1956,1957,1958,1959,1960,2024];
 function decorate(){
+  const sm=location.hash.match(/^#s-(\d{4})$/);if(sm&&TEAMPICS.includes(+sm[1])&&!app.querySelector('.tthumb')){const w=app.querySelector('.ph .wrap');if(w){const y=sm[1];const nav=w.children[1];const col=document.createElement('div');col.className='phr';col.innerHTML=`<button type="button" class="tthumb" aria-label="View the ${y} team photo"><img src="assets/team/${y}.jpg" alt="${y} team photo"><span class="sc-cap"><b>${y}</b><em>Team Photo</em><u>Redhawks</u></span><i class="view">View</i></button>`;if(nav){nav.before(col);col.append(nav)}else w.append(col);col.querySelector('.tthumb').onclick=()=>openPhoto(y)}}
   const ar=app.querySelector('#arch');if(ar&&!ar.firstChild)renderArch(ar);
   const h1=app.querySelector('h1.pt');if(h1&&!h1.closest('.phead')){const sub=h1.nextElementSibling&&h1.nextElementSibling.matches('p.sub')?h1.nextElementSibling:null;const sec=document.createElement('section');sec.className='band phead';const w=document.createElement('div');w.className='wrap';w.append(h1);if(sub)w.append(sub);sec.append(w);app.prepend(sec)}
 }
