@@ -295,6 +295,12 @@ h2[id]{scroll-margin-top:84px}
 .totop{position:fixed;right:18px;bottom:18px;z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:radial-gradient(circle,rgba(0,0,0,.12) 0 1.3px,transparent 1.8px) 0 0/7px 7px,radial-gradient(circle,rgba(0,0,0,.12) 0 1.3px,transparent 1.8px) 3.5px 3.5px/7px 7px,radial-gradient(circle at 34% 28%,#fff 0 20%,#ededed 55%,#bcbcbc 100%);color:var(--red);box-shadow:inset -3px -4px 8px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}.totop.show{opacity:1;pointer-events:auto}.totop:hover{transform:translateY(-2px)}.totop{transition:opacity .2s,transform .15s}
 @media(max-width:600px){.hide-xs{display:none}}
 a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}a.sc:hover,a.sc:focus-visible{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.35)}.sc .go{display:block;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}.dark .sc.best .go{color:#fff}.dark a.sc:not(.best):hover{border-color:var(--red)}
+
+/* page headers */
+.phead{background:var(--red);color:#fff;position:relative;overflow:hidden;padding-bottom:clamp(22px,3vw,36px)}.phead>.wrap{position:relative;z-index:1}.phead .sub{color:#fff;opacity:.92;max-width:62em}
+.phead::before,.ph::before{content:'';position:absolute;right:-60px;top:50%;width:420px;height:420px;transform:translateY(-50%) rotate(-10deg);background:url(assets/logo.png) center/contain no-repeat;opacity:.12;mix-blend-mode:luminosity;pointer-events:none}
+.ph{position:relative;overflow:hidden}.ph>.wrap{position:relative;z-index:1}.ph::before{opacity:.08}
+.phead+.band{padding-top:clamp(20px,3vw,36px)}
 </style>
 
 <script>
@@ -644,6 +650,12 @@ function route(){
   window.scrollTo(0,0);
   const T='Redhawk Boys Golf';const pl=h.startsWith('p-')&&bySlug[h.slice(2)];document.title=pl?pl.name+' · '+T:h.startsWith('s-')?h.slice(2)+' Season · '+T:{records:'Record Book',players:'Players',seasons:'Seasons',honors:'Honors'}[h]?{records:'Record Book',players:'Players',seasons:'Seasons',honors:'Honors'}[h]+' · '+T:h.startsWith('media')?'Media · '+T:'Naperville Central Boys Golf · History & Records';
 }
+
+/* ---------- red page headers on list pages ---------- */
+function decorate(){
+  const h1=app.querySelector('h1.pt');if(h1&&!h1.closest('.phead')){const sub=h1.nextElementSibling&&h1.nextElementSibling.matches('p.sub')?h1.nextElementSibling:null;const sec=document.createElement('section');sec.className='band phead';const w=document.createElement('div');w.className='wrap';w.append(h1);if(sub)w.append(sub);sec.append(w);app.prepend(sec)}
+}
+new MutationObserver(()=>decorate()).observe(app,{childList:true});
 window.addEventListener('hashchange',route);
 {const tb=document.createElement('button');tb.type='button';tb.className='totop';tb.setAttribute('aria-label','Back to top');tb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';tb.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(tb);window.addEventListener('scroll',()=>tb.classList.toggle('show',window.scrollY>700),{passive:true})}
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;build();route()}).catch(e=>{app.innerHTML=`<p class="band">The record book couldn't load (${esc(e.message)}). Reload the page to try again.</p>`});
