@@ -330,6 +330,10 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 .lbox{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .lbox img{max-width:min(1200px,96vw);max-height:84vh;border:6px solid #fff;border-radius:3px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .lbox p{color:#ddd;margin:12px 0 0;font-size:14px;text-align:center}
+.tthumb.tnone{cursor:default}.tthumb.tnone:hover{transform:rotate(2deg);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.tnone-in{width:160px;height:100px;background:repeating-linear-gradient(135deg,#ececec 0 8px,#e2e2e2 8px 16px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#555;line-height:1.15}
+.tnone-in svg{width:22px;height:22px;margin-bottom:3px;color:#888}.tnone-in b{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#333}.tnone-in small{font-size:10px;margin-top:2px}
+@media(max-width:600px){.tnone-in{width:130px;height:82px}.tnone-in svg{width:18px;height:18px}.tnone-in b{font-size:10.5px}.tnone-in small{font-size:8.5px}}
 </style>
 
 <script>
@@ -698,8 +702,10 @@ function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.r
   el.querySelector('#archNext').onclick=()=>renderArch(el)}
 
 function openPhoto(y){const d=document.createElement('div');d.className='lbox';d.setAttribute('role','dialog');d.setAttribute('aria-label',y+' team photo');d.innerHTML=`<img src="assets/team/${y}.jpg" alt="${y} Naperville Central boys golf team photo"><p>${y} Team Photo · From the ${+y<1974?(y-1)+'–'+y:y+'–'+(+y+1)} Naperville Central Yearbook · Tap or click anywhere to close</p>`;const close=()=>{d.remove();removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};d.onclick=close;addEventListener('keydown',k);document.body.append(d)}
+const NOPHOTO=[1971,1972];
 const TEAMPICS=[1957,1958,1959,1960,1961,1964,1965,1966,1967,1968,1969,1970,2013,2024];
 function decorate(){
+  {const nm=location.hash.match(/^#s-(\d{4})$/);if(nm&&NOPHOTO.includes(+nm[1])&&!app.querySelector('.tthumb')){const w=app.querySelector('.ph .wrap');if(w){const y=+nm[1];const sy=y<1974?(y-1)+'–'+y:y+'–'+(y+1);const nav=w.children[1];const col=document.createElement('div');col.className='phr';col.innerHTML=`<div class="tthumb tnone" role="note" aria-label="No team photo in the ${sy} yearbook"><div class="tnone-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M3 3l18 18"/></svg><b>No Team Photo</b><small>Not pictured in the<br>${sy} yearbook</small></div><span class="sc-cap"><b>${y}</b><em>Team Photo</em><u>Redhawks</u></span></div>`;if(nav){nav.before(col);col.append(nav)}else w.append(col)}}}
   const sm=location.hash.match(/^#s-(\d{4})$/);if(sm&&TEAMPICS.includes(+sm[1])&&!app.querySelector('.tthumb')){const w=app.querySelector('.ph .wrap');if(w){const y=sm[1];const nav=w.children[1];const col=document.createElement('div');col.className='phr';col.innerHTML=`<button type="button" class="tthumb" aria-label="View the ${y} team photo"><img src="assets/team/${y}.jpg" alt="${y} team photo"><span class="sc-cap"><b>${y}</b><em>Team Photo</em><u>Redhawks</u></span><i class="view">View</i></button>`;if(nav){nav.before(col);col.append(nav)}else w.append(col);col.querySelector('.tthumb').onclick=()=>openPhoto(y)}}
   const ar=app.querySelector('#arch');if(ar&&!ar.firstChild)renderArch(ar);
   const h1=app.querySelector('h1.pt');if(h1&&!h1.closest('.phead')){const sub=h1.nextElementSibling&&h1.nextElementSibling.matches('p.sub')?h1.nextElementSibling:null;const sec=document.createElement('section');sec.className='band phead';const w=document.createElement('div');w.className='wrap';w.append(h1);if(sub)w.append(sub);sec.append(w);app.prepend(sec)}
