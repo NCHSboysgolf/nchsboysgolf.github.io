@@ -698,7 +698,7 @@ function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.r
   el.querySelector('#archNext').onclick=()=>renderArch(el)}
 
 function openPhoto(y){const d=document.createElement('div');d.className='lbox';d.setAttribute('role','dialog');d.setAttribute('aria-label',y+' team photo');d.innerHTML=`<img src="assets/team/${y}.jpg" alt="${y} Naperville Central boys golf team photo"><p>${y} Team Photo · From the ${+y<1974?(y-1)+'–'+y:y+'–'+(+y+1)} Naperville Central Yearbook · Tap or click anywhere to close</p>`;const close=()=>{d.remove();removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};d.onclick=close;addEventListener('keydown',k);document.body.append(d)}
-const TEAMPICS=[1957,1958,1959,1960,1961,1964,1965,1966,2013,2024];
+const TEAMPICS=[1957,1958,1959,1960,1961,1964,1965,1966,1967,2013,2024];
 function decorate(){
   const sm=location.hash.match(/^#s-(\d{4})$/);if(sm&&TEAMPICS.includes(+sm[1])&&!app.querySelector('.tthumb')){const w=app.querySelector('.ph .wrap');if(w){const y=sm[1];const nav=w.children[1];const col=document.createElement('div');col.className='phr';col.innerHTML=`<button type="button" class="tthumb" aria-label="View the ${y} team photo"><img src="assets/team/${y}.jpg" alt="${y} team photo"><span class="sc-cap"><b>${y}</b><em>Team Photo</em><u>Redhawks</u></span><i class="view">View</i></button>`;if(nav){nav.before(col);col.append(nav)}else w.append(col);col.querySelector('.tthumb').onclick=()=>openPhoto(y)}}
   const ar=app.querySelector('#arch');if(ar&&!ar.firstChild)renderArch(ar);
