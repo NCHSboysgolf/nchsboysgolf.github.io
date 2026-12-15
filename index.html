@@ -301,6 +301,22 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 .phead::before,.ph::before{content:'';position:absolute;right:-60px;top:50%;width:420px;height:420px;transform:translateY(-50%) rotate(-10deg);background:url(assets/logo.png) center/contain no-repeat;opacity:.12;mix-blend-mode:luminosity;pointer-events:none}
 .ph{position:relative;overflow:hidden}.ph>.wrap{position:relative;z-index:1}.ph::before{opacity:.08}
 .phead+.band{padding-top:clamp(20px,3vw,36px)}
+
+/* from the archive (Seasons page) */
+#arch{margin:0 0 24px}
+.arch{background:#fbf8ef;color:#1a1a1a;border:1px solid #e4dcc6;border-radius:6px;padding:20px 26px 18px;box-shadow:0 4px 16px rgba(0,0,0,.07);position:relative}
+.arch::after{content:'';position:absolute;inset:7px;border:1px dashed #d8ceb2;border-radius:3px;pointer-events:none}
+.arch .ak{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px double #1a1a1a;padding-bottom:7px;margin-bottom:12px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:14px;font-weight:600}
+.arch .ak span:last-child{color:#8a7d5c;font-size:12px}
+.arch .row{display:flex;gap:22px;align-items:baseline}
+.arch .ay{font-family:Oswald,sans-serif;font-size:42px;font-weight:700;color:var(--red);line-height:1;flex:none}
+.arch .ah{font-family:Georgia,'Times New Roman',serif;font-size:clamp(20px,2.2vw,26px);font-weight:700;line-height:1.2;margin:0 0 6px}
+.arch .ab{font-family:Georgia,'Times New Roman',serif;font-size:16.5px;line-height:1.5;color:#333;margin:0 0 12px}
+.arch .ab a{color:inherit}
+.arch .al{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:1}
+.arch .al a{font-weight:700;color:#b30e29;text-decoration:none}.arch .al a:hover{text-decoration:underline}
+.arch .al button{margin-left:auto;font:inherit;font-weight:700;background:#1a1a1a;color:#fff;border:0;border-radius:999px;padding:7px 15px;cursor:pointer}
+@media (max-width:600px){.arch .row{flex-direction:column;gap:4px}.arch .al button{margin-left:0}.arch .ak span:last-child{display:none}}
 </style>
 
 <script>
@@ -546,6 +562,7 @@ function seasons(){
   const ys=[];for(let y=2026;y>=1956;y--)ys.push(y);
   app.innerHTML=`<section class="band"><div class="wrap">
  <h1 class="pt">Seasons</h1><p class="sub">Every varsity season from 1956 to 2026. Open a season for its record, results, leaders and honors.</p>
+ <div id="arch"></div>
  <div class="chips" style="margin-bottom:16px">${SDEC.map(d=>`<button type="button" class="chip" data-sd="${d[0]}" aria-pressed="${sdec===d[0]}">${d[1]}</button>`).join('')}</div>
  <div class="grid" id="sg"></div></div></section>`+footer();
   const draw=()=>{document.getElementById('sg').innerHTML=ys.filter(y=>sdec==='all'||(sdec==='1950'?y<1970:y>=+sdec&&y<=+sdec+9)).map(y=>{const s=seasonInfo(y);return `<a class="pc" href="#s-${y}"><b class="disp" style="font-size:26px">${y}</b><span>${[s.rec?s.rec+' Dual':'',s.dv?(y>=1975?'DVC ':'Conference ')+esc(s.dv):''].filter(Boolean).join(' · ')||'&nbsp;'}</span><div class="tags">${s.tags.map(t=>`<span class="tag${/Champions|State/.test(t)?' gold':''}">${esc(t)}</span>`).join('')}</div></a>`}).join('')};
@@ -652,7 +669,22 @@ function route(){
 }
 
 /* ---------- red page headers on list pages ---------- */
+
+let ARCH=null,archLast=-1;
+function archMoments(){
+  const M=[],pn=n=>{const p=P.find(x=>x.name===n);return p?plink(p):esc(n)},sc=a=>a.map(([v,d])=>`${v} (${d===0?'E':d>0?'+'+d:d})`).join(' and ');
+  for(const [y,pl,t] of PROG.state){const best=pl==='3rd';M.push({y,h:best?'Third in the State':`${pl} Place at State`,b:best?`The Redhawks placed 3rd as a team at the IHSA State Tournament, still the best team finish in program history. They also won the Sectional title that year, the first in program history.`:`The Redhawks qualified for the IHSA State Tournament as a team and finished ${pl}${+t<1000?` with a team total of ${t}`:''}.`})}
+  M.push({y:2002,h:'Sectional Champions',b:'The Redhawks won the IHSA Sectional title, the second in program history, then placed 5th as a team at State.'});
+  for(const [n,pl,y,s] of PROG.top10)M.push({y,h:`${pl} at State`,b:`${pn(n)} finished ${pl} individually at the IHSA State Tournament, shooting ${sc(s)}.`});
+  for(const [n,tt,yr,s] of PROG.med){const ys=String(yr).split(' & ').map(Number);ys.forEach((y,i)=>{const sh=ys.length>1?[s[i]]:s;M.push({y,h:`${tt.join(' & ')} Champion`,b:`${pn(n)} won the individual IHSA ${tt.join(' and ')} title${tt.length>1?'s':''} with ${sh.length>1?'rounds of ':'a '}${sc(sh)}.`})})}
+  for(const a of D.A.filter(a=>a[3]==='Y'))M.push({y:a[0],h:'DVC Player of the Year',b:`${pn(a[1])} was named DuPage Valley Conference Player of the Year.`});
+  return M;
+}
+function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.random()*ARCH.length)}while(ARCH.length>1&&i===archLast);archLast=i;const m=ARCH[i];const cl=(D.CL||[]).find(c=>c[0]===m.y);
+  el.innerHTML=`<div class="arch"><div class="ak"><span>From the Archive</span><span>${ARCH.length} Moments on File</span></div><div class="row"><div class="ay">${m.y}</div><div><div class="ah">${m.h}</div><p class="ab">${m.b}</p></div></div><div class="al"><a href="#s-${m.y}">See the ${m.y} Season →</a>${cl?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Read the ${m.y} Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>`;
+  el.querySelector('#archNext').onclick=()=>renderArch(el)}
 function decorate(){
+  const ar=app.querySelector('#arch');if(ar&&!ar.firstChild)renderArch(ar);
   const h1=app.querySelector('h1.pt');if(h1&&!h1.closest('.phead')){const sub=h1.nextElementSibling&&h1.nextElementSibling.matches('p.sub')?h1.nextElementSibling:null;const sec=document.createElement('section');sec.className='band phead';const w=document.createElement('div');w.className='wrap';w.append(h1);if(sub)w.append(sub);sec.append(w);app.prepend(sec)}
 }
 new MutationObserver(()=>decorate()).observe(app,{childList:true});
