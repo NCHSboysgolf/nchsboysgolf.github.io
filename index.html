@@ -273,6 +273,7 @@ table.t{width:100%;border-collapse:collapse;font-size:15px}
 .ph p{margin:8px 0 0;color:#cfcfcf}
 .ph .tags .tag{background:#2a2a2a;color:#fff}.ph .tags .tag.gold{background:var(--red)}
 .back{color:#fff;text-decoration:none;font-weight:600;display:inline-flex;min-height:44px;align-items:center}
+.half74{border:1px solid var(--line,#e3e3e3);border-radius:14px;padding:18px 18px 6px;margin-bottom:26px;background:var(--bg)}.half74 .hhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--red,#b3122e);padding-bottom:8px;margin-bottom:16px}.half74 .hhd h2{margin:0}.half74 .hhd span{font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.02em}.half74 h2{font-size:clamp(20px,2.4vw,26px)}.s74note{margin:0 0 16px}@media(max-width:600px){.half74{padding:14px 12px 4px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-bottom:22px}
 .tile{border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;padding:10px 12px}
 .tile b{display:block;font-family:Oswald,sans-serif;font-size:28px;font-weight:600;line-height:1.1}
@@ -587,31 +588,58 @@ function seasons(){
   app.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{sdec=b.dataset.sd;app.querySelectorAll('[data-sd]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
   draw();
 }
+const FALL74=['Fenton (18 holes)','Rockford Invitational','St. Andrews Invitational','Homewood-Flossmoor','Fenton','18-hole match (Naperville CC)','Champaign Invitational','Joliet West Invitational'];
+const half74=ev=>/spring/i.test(ev)?'S':/fall/i.test(ev)?'F':FALL74.includes(ev)?'F':'S';
+const noHalf=ev=>ev.replace(/\s*\((spring|fall)\)/ig,'').replace(/,\s*spring\b/i,'').replace(/\s*\((spring|fall)\)\s*–/i,' –');
+function halfRows(h){const m=new Map(),ev=new Map();
+  const rr=D.R.filter(r=>r[0]===1974&&r[1]===0&&half74(r[3])===h);
+  for(const r of rr){const k=r[3]+'|'+r[4];ev.set(k,Math.min(ev.get(k)??999,r[5]))}
+  for(const r of rr){const p=bySlug[slug(D.names[r[2]])];if(!p)continue;if(!m.has(p))m.set(p,{rd:0,n9:0,s9:0,l9:null,n18:0,s18:0,l18:null,first:0});const s=m.get(p);s.rd++;
+    if(r[4]===9){s.n9++;s.s9+=r[5];s.l9=s.l9==null?r[5]:Math.min(s.l9,r[5])}else if(r[4]===18){s.n18++;s.s18+=r[5];s.l18=s.l18==null?r[5]:Math.min(s.l18,r[5])}
+    if(r[5]===ev.get(r[3]+'|'+r[4]))s.first++}
+  return [...m].map(([p,s])=>({p,s}))}
 function season(y){
   if(!(y>=1956&&y<=2026)){app.innerHTML=`<section class="band"><div class="wrap"><h1>Season not found</h1><p><a href="#seasons">Back to all seasons</a></p></div></section>`;return}
   const s=seasonInfo(y);
-  const sc=s.ts.filter(t=>t[4]!=null&&t[6]&&t[7]!=='Match Play');
-  const avg=h=>{const x=sc.filter(t=>t[3]===h);return x.length?{a:x.reduce((a,t)=>a+t[4],0)/x.length,tp:x.every(t=>t[5]!=null)?x.reduce((a,t)=>a+t[4]-t[5],0)/x.length:null,n:x.length}:null};
-  const a9=avg(9),a18=avg(18);
-  const best=h=>{const x=sc.filter(t=>t[3]===h).sort((p,q)=>(p[4]-(p[5]??h*16))-(q[4]-(q[5]??h*16)))[0];return x};
-  const b9=best(9),b18=best(18);
-  const tiles=[[s.rec||'–','Dual Record'],[s.crec||'–','Conference Record'],[s.dv||'–',y>=1975?'DVC Finish':'Conference Finish'],[a9?a9.a.toFixed(1):'–','Team Average · 9 Holes',a9&&a9.tp!=null?tp(a9.tp,1):''],[a18?a18.a.toFixed(1):'–','Team Average · 18 Holes',a18&&a18.tp!=null?tp(a18.tp,1):''],[b18?b18[4]:(b9?b9[4]:'–'),b18?'Best Team Score · 18':'Best Team Score · 9',b18?evLabel(y,b18[2]):(b9?evLabel(y,b9[2]):'')]];
-  const golf=P.filter(p=>p.seasons.some(x=>x.yr===y));
-  const rows=golf.map(p=>({p,s:p.seasons.find(x=>x.yr===y)})).sort((a,b)=>{const k=x=>x.s.n9?(x.s.s9/x.s.n9):x.s.n18?x.s.s18/x.s.n18/2:99;return k(a)-k(b)});
-  const lead=(lab,f,fmt)=>{const c=rows.filter(f.ok).sort((a,b)=>f.v(a)-f.v(b))[0];return c?`<div class="medal"><div class="mt"><span><i>${lab}</i></span></div><div class="ms">${fmt(c)}</div><div class="mn">${plink(c.p)}</div></div>`:''};
-  const leads=[lead('Best 9-Hole Average',{ok:x=>x.s.n9>=3,v:x=>x.s.s9/x.s.n9},x=>(x.s.s9/x.s.n9).toFixed(2)+` <small>${x.s.n9} Rounds</small>`),lead('Best 18-Hole Average',{ok:x=>x.s.n18>=2,v:x=>x.s.s18/x.s.n18},x=>(x.s.s18/x.s.n18).toFixed(2)+` <small>${x.s.n18} Rounds</small>`),lead('Most Team-Low Rounds',{ok:x=>x.s.first>0,v:x=>-x.s.first},x=>x.s.first+' <small>Team-Low Rounds</small>')].join('');
-  const aw=D.A.filter(a=>a[0]===y).map(a=>({n:a[1],h:honors({ac:a[2],poy:a[3],rw:a[4],st:a[5],mvp:a[6],med:a[7],dvc:a[8],reg:a[9],sec:a[10]})})).filter(x=>x.h.length);
-  const res=s.ts.map((t,i)=>[t,i]).sort((A,B)=>stage([0,0,0,A[0][2],0,0,0,0,0,0,A[0][7]])-stage([0,0,0,B[0][2],0,0,0,0,0,0,B[0][7]])||A[1]-B[1]).map(x=>x[0]);
   const result=t=>{const W=+t[9]||0,L=+t[10]||0,T=+t[11]||0;if(W+L+T>1)return `${W}–${L}${T?'–'+T:''} Record`;if(t[9]==='1')return `W ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[10]==='1')return `L ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[11]==='1')return `T ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[7]==='Dual'&&t[4]!=null&&t[8]!=null&&t[8]!==''){const a=+t[4],b=+t[8];return `${a<b?'W':a>b?'L':'T'} ${a}–${b}`}if(t[12]!=null)return ord(t[12])+(t[13]?' of '+t[13]:'');return ''};
+  const body=(ts,rowsIn,o={})=>{
+    const lab=o.strip?noHalf:(e=>e);
+    const sum=(f,k)=>ts.filter(f).reduce((a,t)=>a+(+t[k]||0),0);const dual=t=>t[9]!==''||t[10]!==''||t[11]!=='';
+    const w=sum(dual,9),l=sum(dual,10),ti=sum(dual,11);const rec=(w+l+ti)?`${w}–${l}${ti?'–'+ti:''}`:'';
+    const sc=ts.filter(t=>t[4]!=null&&t[6]&&t[7]!=='Match Play'&&t[3]);
+    const avg=h=>{const x=sc.filter(t=>t[3]===h);return x.length?{a:x.reduce((a,t)=>a+t[4],0)/x.length,tp:x.every(t=>t[5]!=null)?x.reduce((a,t)=>a+t[4]-t[5],0)/x.length:null,n:x.length}:null};
+    const a9=avg(9),a18=avg(18);
+    const best=h=>sc.filter(t=>t[3]===h).sort((p,q)=>(p[4]-(p[5]??h*16))-(q[4]-(q[5]??h*16)))[0];
+    const b9=best(9),b18=best(18);
+    const tiles=o.tiles2||[[rec||'–','Dual Record'],[s.crec||'–','Conference Record'],[s.dv||'–',y>=1975?'DVC Finish':'Conference Finish']];
+    tiles.push([a9?a9.a.toFixed(1):'–','Team Average · 9 Holes',a9&&a9.tp!=null?tp(a9.tp,1):''],[a18?a18.a.toFixed(1):'–','Team Average · 18 Holes',a18&&a18.tp!=null?tp(a18.tp,1):''],[b18?b18[4]:(b9?b9[4]:'–'),b18?'Best Team Score · 18':'Best Team Score · 9',b18?lab(evLabel(y,b18[2])):(b9?lab(evLabel(y,b9[2])):'')]);
+    if(o.tiles2){tiles[0]=[rec||'–','Dual Record']}
+    const rows=rowsIn.sort((a,b)=>{const k=x=>x.s.n9?(x.s.s9/x.s.n9):x.s.n18?x.s.s18/x.s.n18/2:99;return k(a)-k(b)});
+    const lead=(lb,f,fmt)=>{const c=rows.filter(f.ok).sort((a,b)=>f.v(a)-f.v(b))[0];return c?`<div class="medal"><div class="mt"><span><i>${lb}</i></span></div><div class="ms">${fmt(c)}</div><div class="mn">${plink(c.p)}</div></div>`:''};
+    const leads=[lead('Best 9-Hole Average',{ok:x=>x.s.n9>=3,v:x=>x.s.s9/x.s.n9},x=>(x.s.s9/x.s.n9).toFixed(2)+` <small>${x.s.n9} Rounds</small>`),lead('Best 18-Hole Average',{ok:x=>x.s.n18>=2,v:x=>x.s.s18/x.s.n18},x=>(x.s.s18/x.s.n18).toFixed(2)+` <small>${x.s.n18} Rounds</small>`),lead('Most Team-Low Rounds',{ok:x=>x.s.first>0,v:x=>-x.s.first},x=>x.s.first+' <small>Team-Low Rounds</small>')].join('');
+    const res=ts.map((t,i)=>[t,i]).sort((A,B)=>stage([0,0,0,A[0][2],0,0,0,0,0,0,A[0][7]])-stage([0,0,0,B[0][2],0,0,0,0,0,0,B[0][7]])||A[1]-B[1]).map(x=>x[0]);
+    return `<div class="tiles">${tiles.map(t=>`<div class="tile"><b>${esc(t[0])}${t[2]&&/Average/.test(t[1])?` <span class="${tpc(+t[2].replace('−','-'))}" style="font-size:.6em">(${esc(t[2])})</span>`:''}</b><span>${esc(t[1])}${t[2]&&!/Average/.test(t[1])?' · '+esc(t[2]):''}</span></div>`).join('')}</div>
+ ${leads?`<h2>${o.pre||''}Season Leaders</h2><div class="mc" style="margin-bottom:24px">${leads}</div>`:''}
+ ${o.mid||''}
+ ${res.length?`<h2>${o.pre||''}Schedule &amp; Results</h2><div class="scroll" style="margin-bottom:24px"><table class="t"><thead><tr><th>Event</th><th class="r">Holes</th><th class="r">Score</th><th class="r">To Par</th><th class="r">Result</th></tr></thead><tbody>${res.map(t=>`<tr><td>${esc(lab(evLabel(y,t[2])))}${t[7]==='Match Play'?' <span class="xh">Match Play</span>':''}</td><td class="r">${t[3]??'–'}</td><td class="r">${t[4]??'–'}</td><td class="r ${tpc(t[4]!=null&&t[5]!=null?t[4]-t[5]:null)}">${t[4]!=null&&t[5]!=null?tp(t[4]-t[5]):'–'}</td><td class="r">${esc(result(t))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No match results on file for this season.</p>'}
+ ${rows.length?`<h2>${o.pre||''}Varsity Roster &amp; Stats</h2><div class="scroll"${o.last?'':' style="margin-bottom:24px"'}><table class="t"><thead><tr><th>Golfer</th><th class="r">Rounds</th><th class="r">9-Hole Avg</th><th class="r">Low 9</th><th class="r">18-Hole Avg</th><th class="r">Low 18</th><th class="r hide-xs">Team-Low Rounds</th></tr></thead><tbody>${rows.map(({p,s})=>MEMORIAL.has(p.name)&&!s.rd?`<tr><td>${plink(p)}</td><td colspan="6" class="mem">In Loving Memory</td></tr>`:`<tr><td>${plink(p)}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r hide-xs">${s.first}</td></tr>`).join('')}</tbody></table></div>`:''}`};
+  const aw=D.A.filter(a=>a[0]===y).map(a=>({n:a[1],h:honors({ac:a[2],poy:a[3],rw:a[4],st:a[5],mvp:a[6],med:a[7],dvc:a[8],reg:a[9],sec:a[10]})})).filter(x=>x.h.length);
+  const awH=(t)=>aw.length?`<h2>${t||'Honors'}</h2><ul class="list" style="margin-bottom:24px">${aw.map(x=>`<li><span>${linkName(x.n)}</span><span>${esc(x.h.join(' · '))}</span></li>`).join('')}</ul>`:'';
+  const media=(()=>{const nc=(D.CL||[]).filter(c=>c[0]===y).length,nv=(D.VID||[]).filter(v=>v[0]===y).length,np=(D.VP||[]).filter(v=>v[0]===y).length;if(!nc&&!nv&&!np)return '';const parts=[nv?`${nv} NCTV17 Video${nv===1?'':'s'}`:'',np?'Video Highlights PDF':'',nc?'Newspaper Clippings':''].filter(Boolean);return `<a class="mlink" href="#media-${y}"><span>${esc(parts.join(' · '))}</span><b>See ${y} Media →</b></a>`})();
+  let main;
+  if(y===1974){
+    const dvp=k=>{const m=(s.dv||'').match(new RegExp('(\\w+)\\s*\\('+k+'\\)','i'));return m?m[1]:'–'};
+    const st=(k)=>{const t=s.ts.find(t=>t[7]==='State'&&half74(t[2])===k);return t&&t[12]?ord(+t[12]):'–'};
+    const H=[['S','Spring','1973–74 School Year · IHSA Spring Season'],['F','Fall','1974–75 School Year · IHSA Fall Season']];
+    main=`<p class="sub s74note">IHSA moved boys golf from spring to fall in 1974, so the Redhawks played two full seasons this year. Spring comes first below, then fall.</p>`+H.map(([k,nm,sub],i)=>`<div class="half74" id="h74-${k}"><div class="hhd"><h2>${nm} 1974</h2><span>${sub}</span></div>${body(s.ts.filter(t=>half74(t[2])===k),halfRows(k),{strip:1,pre:nm+' ',tiles2:[[0,0],[dvp(nm),'Conference Finish'],[st(k),'IHSA State Finish']],last:i===1})}</div>`).join('')+awH('1974 Honors · Spring &amp; Fall')+media;
+  }else{
+    const golf=P.filter(p=>p.seasons.some(x=>x.yr===y));
+    main=body(s.ts,golf.map(p=>({p,s:p.seasons.find(x=>x.yr===y)})),{mid:awH()+media,last:1});
+  }
   app.innerHTML=`<section class="ph band sp"><div class="wrap"><div><a class="back" href="#seasons">← All Seasons</a><h1>${y} Season</h1><p>Head Coach ${esc(s.coach)}</p><div class="tags" style="margin-top:10px">${s.tags.map(t=>`<span class="tag gold">${esc(t)}</span>`).join('')}</div></div>
  <div style="display:flex;gap:8px" class="hide-s">${y>1956?`<a class="back" href="#s-${y-1}">← ${y-1}</a>`:''}${y<2026?`<a class="back" href="#s-${y+1}">${y+1} →</a>`:''}</div></div></section>
 <section class="band"><div class="wrap">
- <div class="tiles">${tiles.map(t=>`<div class="tile"><b>${esc(t[0])}${t[2]&&/Average/.test(t[1])?` <span class="${tpc(+t[2].replace('−','-'))}" style="font-size:.6em">(${esc(t[2])})</span>`:''}</b><span>${esc(t[1])}${t[2]&&!/Average/.test(t[1])?' · '+esc(t[2]):''}</span></div>`).join('')}</div>
- ${leads?`<h2>Season Leaders</h2><div class="mc" style="margin-bottom:24px">${leads}</div>`:''}
- ${aw.length?`<h2>Honors</h2><ul class="list" style="margin-bottom:24px">${aw.map(x=>`<li><span>${linkName(x.n)}</span><span>${esc(x.h.join(' · '))}</span></li>`).join('')}</ul>`:''}
- ${(()=>{const nc=(D.CL||[]).filter(c=>c[0]===y).length,nv=(D.VID||[]).filter(v=>v[0]===y).length,np=(D.VP||[]).filter(v=>v[0]===y).length;if(!nc&&!nv&&!np)return '';const parts=[nv?`${nv} NCTV17 Video${nv===1?'':'s'}`:'',np?'Video Highlights PDF':'',nc?'Newspaper Clippings':''].filter(Boolean);return `<a class="mlink" href="#media-${y}"><span>${esc(parts.join(' · '))}</span><b>See ${y} Media →</b></a>`})()}
- ${res.length?`<h2>Schedule &amp; Results</h2><div class="scroll" style="margin-bottom:24px"><table class="t"><thead><tr><th>Event</th><th class="r">Holes</th><th class="r">Score</th><th class="r">To Par</th><th class="r">Result</th></tr></thead><tbody>${res.map(t=>`<tr><td>${esc(evLabel(y,t[2]))}${t[7]==='Match Play'?' <span class="xh">Match Play</span>':''}</td><td class="r">${t[3]??'–'}</td><td class="r">${t[4]??'–'}</td><td class="r ${tpc(t[4]!=null&&t[5]!=null?t[4]-t[5]:null)}">${t[4]!=null&&t[5]!=null?tp(t[4]-t[5]):'–'}</td><td class="r">${esc(result(t))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">No match results on file for this season.</p>'}
- ${rows.length?`<h2>Varsity Roster &amp; Stats</h2><div class="scroll"><table class="t"><thead><tr><th>Golfer</th><th class="r">Rounds</th><th class="r">9-Hole Avg</th><th class="r">Low 9</th><th class="r">18-Hole Avg</th><th class="r">Low 18</th><th class="r hide-xs">Team-Low Rounds</th></tr></thead><tbody>${rows.map(({p,s})=>MEMORIAL.has(p.name)&&!s.rd?`<tr><td>${plink(p)}</td><td colspan="6" class="mem">In Loving Memory</td></tr>`:`<tr><td>${plink(p)}</td><td class="r">${s.rd}</td><td class="r">${s.n9?f2(s.s9/s.n9):'–'}</td><td class="r">${s.l9??'–'}</td><td class="r">${s.n18?f2(s.s18/s.n18):'–'}</td><td class="r">${s.l18??'–'}</td><td class="r hide-xs">${s.first}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${main}
 </div></section>`+footer();
 }
 
