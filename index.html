@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naperville Central Boys Golf · History &amp; Records</title>
-<meta name="description" content="Naperville Central Boys Golf history and records: every season, all-time record book, player stats and honors since 1956.">
+<meta name="description" content="Naperville Central Boys Golf history and records since 1956: every season, the all-time Record Book, player stats, individual honors, State history, the Hall of Fame and media.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Naperville Central Boys Golf">
 <meta property="og:title" content="Naperville Central Boys Golf · History &amp; Records">
-<meta property="og:description" content="Every season, record and varsity golfer since 1956: the all-time Record Book, player pages, honors and season summaries.">
+<meta property="og:description" content="Every season, record and varsity golfer since 1956: the all-time Record Book, player pages, individual honors, State history, the Hall of Fame and media.">
 <meta property="og:url" content="https://nchsboysgolf.github.io/">
 <meta property="og:image" content="https://nchsboysgolf.github.io/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -373,7 +373,7 @@ let D=null,P=[],bySlug={};
 const state={lv:0,cat:'s9',yr:'all',q:'',dec:'all',hon:'all'};
 
 /* ---------- static program facts (History & Records file, Program Records tab, through 2026) ---------- */
-const PROG={figs:[['532-244-10','Varsity Dual Record','68.3% All-Time'],['18','Conference Titles','10 DVC Championships'],['10','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['13','Team State Trips','Best: 3rd in Fall 1974','Most Recent: 11th in 2017'],['25','Individual State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','5 DVC Players of the Year']],
+const PROG={figs:[['532-244-10','Varsity Dual Record','68.3% All-Time'],['18','Conference Titles','10 DVC Championships'],['10','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['13','Team State Trips','Best: 3rd in Fall 1974','Most Recent: 11th in 2017'],['25','Individual State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','Plus 17 Honorable Mentions','5 DVC Players of the Year']],
 state:[[1968,'11th','665'],[1969,'14th','654'],[1970,'10th','639'],[1972,'6th','618'],[1973,'14th','645'],[1974,'12th','641','Spring'],[1974,'3rd','619','Fall'],[1986,'5th','666'],[1988,'5th','645'],[1989,'14th','672'],[1990,'6th','654'],[2002,'5th','658'],[2017,'11th','643']],
 med:[['Steve Schultz',['Regional','Sectional'],'1973',[]],['Andy Hill',['Regional'],'1991',[[76,4]]],['Josh Kneifel',['Regional'],'1993',[[77,5]]],['Curtis Malm',['Regional','Sectional'],'1995',[[72,0],[72,0]]],['Mike Baldwin',['Regional'],'1999',[[74,2]]],['Ryan Julius',['Sectional'],'2002',[[73,1]]],['David Thonn',['Regional'],'2004',[[72,0]]],['John Doyle',['Regional'],'2010',[[69,-3]]],['Graeme Cavanagh',['Regional'],'2025 & 2026',[[68,-4],[70,-2]]]],
 top10:[['Robb Rugg','5th',1974,[[69,-4],[78,6]]],['Scott Persin','5th',1992,[[75,4],[78,7]]],['Curtis Malm','6th',1995,[[74,2],[85,13]]],['Mike Baldwin','2nd',1999,[[77,5],[74,2]]],['Peter Mandich','5th',2012,[[74,2]]]],
@@ -480,16 +480,16 @@ function home(){
   app.innerHTML=`
 <section class="hero band"><div class="wrap">
  <div><h1 class="hh">Naperville Central<br>Boys Golf</h1>
- <p>Seventy-one seasons of Redhawk golf, from the program's first season in 1956 to today. Look up any former Redhawk Golfer, browse the Record Book, or scroll down for program history.</p>
+ <p>Seventy-one seasons of Redhawk boys golf, from the program’s first team in 1956 to today. Look up any Redhawk who has played varsity, explore the Record Book, or scroll down for conference titles, State trips and the coaches who built the program.</p>
  <div class="hsearch"><label for="hq">Find a Redhawk</label><div class="hsbox"><input id="hq" type="search" placeholder="Type a golfer's name…" autocomplete="off"><div id="hres" class="hres" hidden></div></div><div class="hsmall">${P.length} varsity golfers · 71 seasons · <a href="#players">Browse all players →</a></div></div>${(()=>{const LY=Math.max(...D.C.map(r=>r[0])),si=seasonInfo(LY),tw=new Set(D.T.filter(t=>t[0]===LY&&t[1]===0&&t[7]==='Tournament'&&String(t[12])==='1').map(t=>t[2].replace(/\s*[–-]\s*Team \d+$/,''))).size,sq=D.A.filter(a=>a[0]===LY&&a[5]).length;const secq=D.A.filter(a=>a[0]===LY&&a[10]).length;const rg=D.T.find(t=>t[0]===LY&&t[1]===0&&t[7]==='Regional');return `<div class="snap"><div class="snh"><span>${LY} at a Glance</span><a href="#s-${LY}">See the ${LY} Season →</a></div><div class="figs"><div><b>${si.rec||'–'}</b><span>Dual Record</span></div><div><b>${si.crec||'–'}</b><span>Conference Record</span></div><div><b>${esc(si.dv||'–')}</b><span>DVC Finish</span></div><div><b>${rg&&rg[12]?ord(+rg[12]):'–'}</b><span>Regional Finish${rg&&rg[13]?' (of '+rg[13]+')':''}</span></div><div><b>${secq}</b><span>Sectional Qualifier${secq===1?'':'s'}</span></div><div><b>${sq}</b><span>State Qualifier${sq===1?'':'s'}</span></div></div></div>`})()}</div>
  <div class="bests" aria-label="Varsity program bests"><div class="bh"><h2>Varsity Program Bests</h2><span>Through 2026</span></div>${rows}
 </div></section>
 <section class="band"><div class="wrap">
- <h2>The Program at a Glance</h2><p class="sub">The program’s biggest milestones at a glance: conference titles, postseason titles and trips to State. Records before 2000 were pieced together from newspaper archives, so some may be incomplete.</p>
+ <h2>The Program at a Glance</h2><p class="sub">The program’s biggest milestones at a glance: conference titles, postseason titles and trips to State. Stats are complete for 1983–1988, 1995–1996 and 2000 to today; other seasons were pieced together from newspaper archives, so some may be incomplete.</p>
  <div class="stats">${PROG.figs.map(([b,s,...e])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span>${e.map(x=>`<em>${esc(x)}</em>`).join('')}</div>`).join('')}</div>
 </div></section>
 <section class="band dark"><div class="wrap">
- <h2>${PROG.state.length} Trips to State</h2><p class="sub">Team finishes at the IHSA State Golf Tournament from 1956 to today.</p>
+ <h2>${PROG.state.length} Trips to State</h2><p class="sub">Every Redhawk team trip to the IHSA State Tournament, from the first in 1968 to the most recent in 2017. The best finish is 3rd in Fall 1974.</p>
  <div class="tl">${pins}${ticks}</div><div class="scs">${cards}</div>
 </div></section>
 
@@ -507,7 +507,7 @@ const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Go
 function records(){
   const yrs=[...new Set(D.C.map(r=>r[0]).concat(D.T.map(t=>t[0])))].sort((a,b)=>b-a);
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Record Book</h1><p class="sub">The top 25 varsity golfers and team scores in each category, ranked against par. Pick a category below, then choose All-Time or any single season to see that year’s leaders.</p>
+ <h1 class="pt">Record Book</h1><p class="sub">The top 25 marks in program history for individual and team scoring, from season and career averages to low rounds, best team scores and State Finals rounds. Choose a category, then All-Time or a single season to see that year’s leaders.</p>
  <div class="ctrl"><label for="cat">Choose a Record<select id="cat">${CATS.map(c=>`<option value="${c[0]}"${c[0]===state.cat?' selected':''}>${c[1]}</option>`).join('')}</select></label>
  <label for="yr">All-Time or Single Season<select id="yr"><option value="all">All-Time</option>${yrs.map(y=>`<option${String(y)===state.yr?' selected':''}>${y}</option>`).join('')}</select></label></div>
  <div id="out"></div></div></section>`+footer();
@@ -537,7 +537,7 @@ function meetCard(){const pool=P.filter(p=>p.nAC||p.state||p.poy);let p;do{p=poo
  return `<div class="meet" id="meet"><div><div class="ml"><i></i>Meet a Redhawk Golfer</div><div class="mname"><a href="#p-${esc(p.slug)}">${esc(p.name)}</a></div><div class="myrs">${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</div>${bits.map(b=>`<div class="mstat">${b}</div>`).join('')}${tags?`<div class="tags">${tags}</div>`:''}<div class="mnote">A random pick from Redhawks who earned All-Conference, State Qualifier or DVC Player of the Year honors. Click Meet Another to see someone new.</div></div><div class="mbtn"><a href="#p-${esc(p.slug)}">View His Page →</a><button type="button" onclick="document.getElementById('meet').outerHTML=meetCard()">Meet Another</button></div></div>`}
 function players(){
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Players</h1><p class="sub">Search for any Redhawk varsity golfer by name, or pick an era or honor to see a list. Open a name for season-by-season stats, honors and rounds.</p>
+ <h1 class="pt">Players</h1><p class="sub">All ${P.length} golfers who have played varsity for the Redhawks. Search by name, or filter by era or honor. Each player page has his season-by-season and career stats, every round on file, a scoring chart, his honors and links to each of his seasons.</p>
  ${meetCard()}
  <div class="ctrl"><label for="q" style="flex:1 1 16em">Search by Name<input id="q" type="search" placeholder="Last or first name" value="${esc(state.q)}" autocomplete="off"></label></div>
  <div class="chips" style="margin-bottom:10px" aria-label="Era">${DECS.map(d=>`<button type="button" class="chip" data-dec="${d[0]}" aria-pressed="${state.dec===d[0]}">${d[1]}</button>`).join('')}</div>
@@ -633,7 +633,7 @@ function card74(){const s=seasonInfo(1974);const H=k=>{const ts=s.ts.filter(t=>h
 function seasons(){
   const ys=[];for(let y=2026;y>=1956;y--)ys.push(y);
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Seasons</h1><p class="sub">Every varsity season from 1956 to 2026. Open a season for its record, results, leaders and honors.</p>
+ <h1 class="pt">Seasons</h1><p class="sub">All 71 varsity seasons, from the program’s first in 1956 through 2026, including both the spring and fall seasons of 1974. Each season has its dual and conference record, roster and stats, season leaders, honors, schedule and results, plus team photos and newspaper coverage when they’re on file. Filter by decade below, or start with a moment from the archive.</p>
  <div id="arch"></div>
  <div class="chips" style="margin-bottom:16px">${SDEC.map(d=>`<button type="button" class="chip" data-sd="${d[0]}" aria-pressed="${sdec===d[0]}">${d[1]}</button>`).join('')}</div>
  <div class="grid" id="sg"></div></div></section>`+footer();
@@ -732,7 +732,7 @@ function honorRows(cat){
 }
 function honorsPage(sub){if(sub&&HCAT.some(c=>c[0]===sub))hcat=sub;
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Individual Honors</h1><p class="sub">Every varsity honor on file, from All-Conference selections and DVC Player of the Year to postseason champions, State qualifiers and team awards. Pick a category below to see each list, newest season first.</p>
+ <h1 class="pt">Individual Honors</h1><p class="sub">Every individual honor a Redhawk varsity golfer has earned: All-Conference picks, DVC Player of the Year, DVC Tournament, Regional and Sectional champions, State qualifiers and top-10 finishes, the Red &amp; White Award, Team MVP, the Sub-70 Club and the NCHS Athletic Hall of Fame. Pick a category to see each list, newest season first.</p>
  <div class="chips" style="margin-bottom:18px">${HCAT.map(c=>`<button type="button" class="chip" data-hc="${c[0]}" aria-pressed="${hcat===c[0]}">${c[1]}</button>`).join('')}</div>
  <p class="count" id="hcnt"></p><div class="hgrid" id="hg"></div></div></section>`+footer();
   const draw=()=>{if(hcat==='hof'){const L=[...Object.entries(HOF).map(([n,h])=>({n,y:h.y,d:`${h.sp} · Class of ${h.cl}`,c:0})),...Object.entries(HOFC).map(([n,y])=>({n,y,d:'Head Coach · 1994–2004',c:1}))].sort((a,b)=>a.y-b.y);
@@ -762,7 +762,7 @@ function mediaPage(yr){
   const sel=yrs.includes(+yr)?String(+yr):'all';
   const evs=['Dual','Conference','Tournament','Regional','Sectional','Play of the Week'];
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Media</h1><p class="sub">NCTV17 videos and scanned newspaper coverage of Redhawk golf, newest season first. Links open on NCTV17's site or in Google Drive.</p>
+ <h1 class="pt">Media</h1><p class="sub">NCTV17 videos and scanned newspaper clippings of Redhawk golf, newest season first. Filter by type below. Videos open on NCTV17’s site, and clippings open in Google Drive.</p>
  <div class="ctrl"><div class="chips" aria-label="Type">${[['all','All Media'],['video','NCTV17 Videos'],['clip','Newspaper Clippings']].map(c=>`<button type="button" class="chip" data-mt="${c[0]}" aria-pressed="${mtype===c[0]}">${c[1]}</button>`).join('')}</div>
  <label for="myr">Season<select id="myr"><option value="all">All Seasons</option>${yrs.map(y=>`<option${String(y)===sel?' selected':''}>${y}</option>`).join('')}</select></label></div>
  <div class="chips" id="mevc" style="margin:-6px 0 16px" aria-label="Event type">${[['all','All Events'],...evs.map(e=>[e,e])].map(c=>`<button type="button" class="chip" data-me="${esc(c[0])}" aria-pressed="${mev===c[0]}">${esc(c[1])}</button>`).join('')}</div>
