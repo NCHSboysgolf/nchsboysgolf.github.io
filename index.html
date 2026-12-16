@@ -361,7 +361,7 @@ let D=null,P=[],bySlug={};
 const state={lv:0,cat:'s9',yr:'all',q:'',dec:'all',hon:'all'};
 
 /* ---------- static program facts (History & Records file, Program Records tab, through 2026) ---------- */
-const PROG={figs:[['532-244-10','Varsity Dual Record','68.3% All-Time'],['18','Conference Titles','10 DVC Championships'],['9','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['12','Team State Trips','Best: 3rd in 1974','Most Recent: 11th in 2017'],['25','Individual State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','5 DVC Players of the Year'],['33','Tournament Titles','Most Recent: 2026 Match-Match-Medal','Based on Tournament Results on File']],
+const PROG={figs:[['532-244-10','Varsity Dual Record','68.3% All-Time'],['18','Conference Titles','10 DVC Championships'],['9','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['12','Team State Trips','Best: 3rd in 1974','Most Recent: 11th in 2017'],['25','Individual State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','5 DVC Players of the Year']],
 state:[[1968,'11th','665'],[1969,'14th','654'],[1970,'10th','639'],[1972,'6th','618'],[1973,'14th','645'],[1974,'3rd','1260'],[1986,'5th','666'],[1988,'5th','645'],[1989,'14th','672'],[1990,'6th','654'],[2002,'5th','658'],[2017,'11th','643']],
 med:[['Steve Schultz',['Regional','Sectional'],'1973',[]],['Andy Hill',['Regional'],'1991',[[76,4]]],['Josh Kneifel',['Regional'],'1993',[[77,5]]],['Curtis Malm',['Regional','Sectional'],'1995',[[72,0],[72,0]]],['Mike Baldwin',['Regional'],'1999',[[74,2]]],['Ryan Julius',['Sectional'],'2002',[[73,1]]],['David Thonn',['Regional'],'2004',[[72,0]]],['John Doyle',['Regional'],'2010',[[69,-3]]],['Graeme Cavanagh',['Regional'],'2025 & 2026',[[68,-4],[70,-2]]]],
 top10:[['Robb Rugg','5th',1974,[[69,-4],[78,6]]],['Scott Persin','5th',1992,[[75,4],[78,7]]],['Curtis Malm','6th',1995,[[74,2],[85,13]]],['Mike Baldwin','2nd',1999,[[77,5],[74,2]]],['Peter Mandich','5th',2012,[[74,2]]]],
@@ -425,6 +425,7 @@ const courseOf=(y,ev)=>{const r=D.R.find(r=>r[0]===y&&r[1]===0&&r[3]===ev&&r[9])
 const MEMORIAL=new Set(['Connor Hunt']);
 const HOF={'Robb Rugg':{y:2016,sp:'Golf & Football',cl:1975},'Curtis Malm':{y:2020,sp:'Golf',cl:1996}};
 const HOFC={'Bob Sterr':2015};
+{const L=[...Object.entries(HOF).map(([n,h])=>[n,h.y]),...Object.entries(HOFC)].sort((a,b)=>a[1]-b[1]);PROG.figs.push([String(L.length),'Hall of Fame Inductees',...L.map(([n,y])=>`${n} · ${y}`)])}
 const hofMedal=`<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="hofgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e39a"/><stop offset=".5" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6a12"/></linearGradient><path id="hta" d="M17 60a43 43 0 0 1 86 0"/><path id="htb" d="M20 62a40 40 0 0 0 80 0"/></defs><circle cx="60" cy="60" r="58" fill="url(#hofgr)"/><circle cx="60" cy="60" r="36" fill="#141414" stroke="#f6e39a" stroke-width="1.5"/><text font-family="Arial,sans-serif" font-weight="800" font-size="10.5" letter-spacing="2.2" fill="#141414"><textPath href="#hta" startOffset="50%" text-anchor="middle">HALL OF FAME</textPath></text><text font-family="Arial,sans-serif" font-weight="800" font-size="10.5" letter-spacing="2.2" fill="#141414" dominant-baseline="hanging"><textPath href="#htb" startOffset="50%" text-anchor="middle">★ NCHS ★</textPath></text><image href="assets/hof-n.png" x="42" y="40" width="36" height="40" preserveAspectRatio="xMidYMid meet"/></svg>`;
 const plink=p=>p?`<a href="#p-${esc(p.slug)}">${esc(p.name)}</a>`:'';
 
@@ -445,7 +446,7 @@ function home(){
 </div></section>
 <section class="band"><div class="wrap">
  <h2>The Program at a Glance</h2><p class="sub">The program’s biggest milestones at a glance: conference titles, postseason titles and trips to State. Records before 2000 were pieced together from newspaper archives, so some may be incomplete.</p>
- <div class="stats">${PROG.figs.map(([b,s,e,e2])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span><em>${esc(e)}</em>${e2?`<em>${esc(e2)}</em>`:''}</div>`).join('')}</div>
+ <div class="stats">${PROG.figs.map(([b,s,...e])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span>${e.map(x=>`<em>${esc(x)}</em>`).join('')}</div>`).join('')}</div>
 </div></section>
 <section class="band dark"><div class="wrap">
  <h2>12 Trips to State</h2><p class="sub">Team finishes at the IHSA State Golf Tournament from 1956 to today.</p>
