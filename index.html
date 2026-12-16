@@ -37,7 +37,7 @@ h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:6px}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .sub{color:var(--mute);margin:0 0 18px}
-.pt{font-size:clamp(36px,5vw,52px);margin-bottom:8px}
+.pt{font-size:clamp(36px,5vw,52px);margin-bottom:8px}.phead{display:flex;align-items:center}.phead>.wrap{width:100%}@media(max-width:920px){.phead{min-height:212px}}@media(max-width:780px){.phead{min-height:194px}}@media(max-width:600px){.phead{min-height:240px}}
 a{color:inherit}
 .scroll{overflow-x:auto}
 button,select,input{font:inherit;font-size:16px}
@@ -318,7 +318,7 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 .arch{display:grid;grid-template-columns:1fr 230px;background:#111;color:#fff;border-radius:8px;overflow:hidden;border-top:3px solid #c9a227}
 .arch .atx{padding:12px 20px 12px;display:flex;flex-direction:column;justify-content:center}@media(min-width:701px){.arch{min-height:174px}}@media(min-width:701px) and (max-width:1100px){.arch{min-height:204px}}@media(min-width:701px) and (max-width:860px){.arch{min-height:240px}}
 .arch .ak{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e3c35a;margin-bottom:4px}
-.arch .ak span:last-child{color:#999}
+
 .arch .ahd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.arch .ay{font-family:Oswald,sans-serif;font-size:28px;font-weight:600;line-height:1.1;color:#e3c35a}
 .arch .ah{font-family:Oswald,sans-serif;font-size:22px;font-weight:600;line-height:1.1}
 .arch .ab{color:#ddd;font-size:15.5px;line-height:1.45;margin:4px 0 8px}
@@ -553,7 +553,7 @@ function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'|
  const lines=sc.map(([h,v,d])=>`<span>Best ${h}-Hole <b>${v}</b>${tpm(d)}</span>`).join('');
  const big=sc.length?sc[0][1]:p.nAC?p.nAC+'×':p.state?p.state+'×':'POY',sub=sc.length?`Best ${sc[0][0]}-Hole Score`:p.nAC?'All-Conference':p.state?'State Qualifier':'DVC Player of the Year';
  const pnl=hof?`<div class="apn"><div class="ahm">${hofMedal}</div><div class="aps">Hall of Fame · ${hof.y}</div><div class="apl">${lines}</div></div>`:`<div class="apn"><div class="apb">${big}</div><div class="aps">${sub}</div><div class="apl">${sc.slice(1).map(([h,v,d])=>`<span>Best ${h}-Hole <b>${v}</b>${tpm(d)}</span>`).join('')}</div></div>`;
- return `<div class="arch meet2" id="meet"><div class="atx"><div class="ak"><span>★ Meet a Redhawk Golfer</span><span>${pool.length} Honored Golfers</span></div><div class="ahd"><div class="ay"><a href="${pg}">${esc(p.name)}</a></div><div class="ah">${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</div></div><p class="ab mhon">${mt}</p><div class="al"><a href="${pg}">View His Page →</a><button type="button" onclick="document.getElementById('meet').outerHTML=meetCard()">Meet Another ↻</button></div></div>${pnl}</div>`}
+ return `<div class="arch meet2" id="meet"><div class="atx"><div class="ak"><span>★ Meet a Redhawk Golfer</span></div><div class="ahd"><div class="ay"><a href="${pg}">${esc(p.name)}</a></div><div class="ah">${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</div></div><p class="ab mhon">${mt}</p><div class="al"><a href="${pg}">View His Page →</a><button type="button" onclick="document.getElementById('meet').outerHTML=meetCard()">Meet Another ↻</button></div></div>${pnl}</div>`}
 function players(){
   app.innerHTML=`<section class="band"><div class="wrap">
  <h1 class="pt">Players</h1><p class="sub">Redhawk varsity golfers from 1956 to today, with more added as old rosters, results and yearbooks turn up. Search by name, or filter by era or honor. Open any golfer to see his career and season-by-season stats, honors, scoring chart and every round on file.</p>
@@ -652,7 +652,7 @@ function card74(){const s=seasonInfo(1974);const H=k=>{const ts=s.ts.filter(t=>h
 function seasons(){
   const ys=[];for(let y=2026;y>=1956;y--)ys.push(y);
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Seasons</h1><p class="sub">All 71 varsity seasons, from the program’s first in 1956 through 2026, including both the spring and fall seasons of 1974. Each season has its dual and conference record, roster and stats, season leaders, honors, schedule and results, plus team photos and newspaper coverage when they’re on file. Filter by decade below, or start with a moment from the archive.</p>
+ <h1 class="pt">Seasons</h1><p class="sub">All 71 varsity seasons from 1956 to 2026, including spring and fall 1974. Open a season for its record, roster and stats, leaders, honors, results, and team photos and newspaper coverage when they’re on file.</p>
  <div id="arch"></div>
  <div class="chips" style="margin-bottom:16px">${SDEC.map(d=>`<button type="button" class="chip" data-sd="${d[0]}" aria-pressed="${sdec===d[0]}">${d[1]}</button>`).join('')}</div>
  <div class="grid" id="sg"></div></div></section>`+footer();
@@ -751,7 +751,7 @@ function honorRows(cat){
 }
 function honorsPage(sub){if(sub&&HCAT.some(c=>c[0]===sub))hcat=sub;
   app.innerHTML=`<section class="band"><div class="wrap">
- <h1 class="pt">Individual Honors</h1><p class="sub">Every individual honor a Redhawk varsity golfer has earned: All-Conference picks, DVC Player of the Year, DVC Tournament, Regional and Sectional champions, State qualifiers and top-10 finishes, the Red &amp; White Award, Team MVP, the Sub-70 Club and the NCHS Athletic Hall of Fame. Pick a category to see each list, newest season first.</p>
+ <h1 class="pt">Individual Honors</h1><p class="sub">Every individual honor a Redhawk varsity golfer has earned, from All-Conference and DVC Player of the Year to postseason titles, State finishes, team awards and the Hall of Fame. Pick a category to see each list, newest season first.</p>
  <div class="chips" style="margin-bottom:18px">${HCAT.map(c=>`<button type="button" class="chip" data-hc="${c[0]}" aria-pressed="${hcat===c[0]}">${c[1]}</button>`).join('')}</div>
  <p class="count" id="hcnt"></p><div class="hgrid" id="hg"></div></div></section>`+footer();
   const draw=()=>{if(hcat==='hof'){const L=[...Object.entries(HOF).map(([n,h])=>({n,y:h.y,d:`${h.sp} · Class of ${h.cl}`,c:0})),...Object.entries(HOFC).map(([n,y])=>({n,y,d:'Head Coach · 1994–2004',c:1}))].sort((a,b)=>a.y-b.y);
@@ -842,7 +842,7 @@ function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.r
   const pnl=hof?`<div class="apn"><div class="ahm">${hofMedal}</div><div class="aps">Hall of Fame · ${hof.y}</div><div class="apl">${m.lines}</div>${pg}</div>`:`<div class="apn"><div class="apb">${esc(m.big)}</div><div class="aps">${esc(m.sub)}</div><div class="apl">${m.lines}</div>${pg}</div>`;
   const pf=m.y===1974?(m.ssn==='Spring'?'1974':'1974-fall'):String(m.y),cap=`${yl} Team Photo${m.n?' · '+esc(m.n)+' & Teammates':''}`;
   const side=hof?pnl:`<div class="aph" title="View full photo"><img class="abg" src="assets/team/${pf}.jpg" alt="" aria-hidden="true"><img class="afg" src="assets/team/${pf}.jpg" alt="${yl} Naperville Central boys golf team photo" onerror="this.parentNode.replaceWith(this.parentNode.nextElementSibling.content.cloneNode(true))"><i>${cap}</i></div><template>${pnl}</template>`;
-  el.innerHTML=`<div class="arch"><div class="atx"><div class="ak"><span>★ From the Archive</span><span>${ARCH.length} Moments on File</span></div><div class="ahd"><div class="ay">${yl}</div><div class="ah">${m.h}</div></div><p class="ab">${m.b}</p><div class="al">${m.noS?(m.coach?'<a href="#honors-hof">See the Hall of Fame →</a>':`<a href="#p-${slug(m.n)}">See His Player Page →</a>`):`<a href="#s-${m.y}">See the ${m.y} Season →</a>`}${cl&&!m.noS?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>${side}</div>`;
+  el.innerHTML=`<div class="arch"><div class="atx"><div class="ak"><span>★ From the Archive</span></div><div class="ahd"><div class="ay">${yl}</div><div class="ah">${m.h}</div></div><p class="ab">${m.b}</p><div class="al">${m.noS?(m.coach?'<a href="#honors-hof">See the Hall of Fame →</a>':`<a href="#p-${slug(m.n)}">See His Player Page →</a>`):`<a href="#s-${m.y}">See the ${m.y} Season →</a>`}${cl&&!m.noS?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>${side}</div>`;
   el.querySelector('#archNext').onclick=()=>renderArch(el);const ph=el.querySelector('.aph');if(ph)ph.onclick=()=>openPhoto({f:pf,lab:m.y===1974?m.ssn:'',sy:m.y===1974?(m.ssn==='Spring'?'1973–1974':'1974–1975'):(+m.y<1974?(m.y-1)+'–'+m.y:m.y+'–'+(+m.y+1))},m.y)}
 
 function picsFor(y){return PNOTE[y]||[{f:String(y),lab:'',sy:+y<1974?(y-1)+'–'+y:y+'–'+(+y+1)}]}
