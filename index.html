@@ -429,7 +429,7 @@ const EVN={'203 MATCH':'District 203 Match Play','203 MATCHPL':'District 203 Mat
 'GE':'Glenbard East','GLEN EAST':'Glenbard East','GLEN. EAST':'Glenbard East','GN':'Glenbard North','GL. NORTH':'Glenbard North','GLEN NORTH':'Glenbard North','GLEN. NORTH':'Glenbard North','GLENBARD W':'Glenbard West','Glen. West':'Glenbard West',
 'GEN':'Geneseo Invitational','GEN INVITE':'Geneseo Invitational','GENESEO':'Geneseo Invitational','Geneseo':'Geneseo Invitational','GENEVA':'Geneva',
 'H. CENT. INV':'Hinsdale Central Invitational','HC INVITE':'Hinsdale Central Invitational','HC TOURN':'Hinsdale Central Invitational','HC TOURNY':'Hinsdale Central Invitational','HCINV':'Hinsdale Central Invitational','HC Invite':'Hinsdale Central Invitational',
-'HF INVITE':'Homewood-Flossmoor Invitational','HF Invite':'Homewood-Flossmoor Invitational','HINS INVITE':'Hinsdale Invitational','HINSOU COG':'Hinsdale South (Cog Hill)',
+'HF INVITE':'Homewood-Flossmoor Invitational','HF Invite':'Homewood-Flossmoor Invitational','HINS INVITE':'Hinsdale Central Invitational','HINSOU COG':'Hinsdale South (Cog Hill)',
 'HUNT/SWIFTY':'Hunt/Swifty Match Play','Swifty/Hunt MP':'Swifty/Hunt Match Play','Hunt/Mikey MP':'Hunt/Mikey Match Play','MIKEY G MP':'Mikey G Match Play',
 'L-PERU INVITE':'LaSalle-Peru Invitational','L. PERU INVIT':'LaSalle-Peru Invitational','L.PERU INV.':'LaSalle-Peru Invitational','LASALLE INV':'LaSalle-Peru Invitational','LeSalle-Peru':'LaSalle-Peru Invitational','LP INVITE':'LaSalle-Peru Invitational','LP Invitational (LaSalle-Peru)':'LaSalle-Peru Invitational',
 'LAKE PARK':'Lake Park','LOCKPORT':'Lockport','LYONS':'Lyons Township','Lyons':'Lyons Township','LYONS JV':'Lyons Township (JV)',
@@ -440,14 +440,14 @@ const EVN={'203 MATCH':'District 203 Match Play','203 MATCHPL':'District 203 Mat
 'NN WN DGS':'Quad (Naperville North / Wheaton North / Downers Grove South)','NN,LP,DGS':'Quad (Naperville North / Lockport / Downers Grove South)','NC/NN/WV':'Triangular (Naperville North / Waubonsie Valley)',
 'OSW INVITE':'Oswego Invitational','Oswego Invite':'Oswego Invitational','Oswego JV In':'Oswego JV Invitational','OSWEGO':'Oswego',
 'PROV':'Providence Invitational','PROV INVITE':'Providence Invitational','PROV TOURN':'Providence Invitational','PROV. INVITE':'Providence Invitational','PROVIDENCE':'Providence Invitational','Providence':'Providence Invitational','Prov. Invite':'Providence Invitational',
-'QUAD':'Quad','Quad EX':'Quad (exhibition)','Quad Ex':'Quad (exhibition)','Quad JV':'Quad (JV)','REDHAWK':'Redhawk Open','RHO':'Redhawk Open',
+'QUAD':'Quad','Quad EX':'Quad (exhibition)','Quad Ex':'Quad (exhibition)','Quad JV':'Quad (JV)','REDHAWK':'Bob Sterr Invitational (Redhawk Open)','Hunt Match Play':'Hunt/Gustafson Match Play','RHO':'Bob Sterr Invitational (Redhawk Open)',
 'REG':'IHSA Regional','REGIONAL':'IHSA Regional','Regional':'IHSA Regional','SECT':'IHSA Sectional','SECTIONAL':'IHSA Sectional','Sectional':'IHSA Sectional',
 'STATE #1':'IHSA State Final – Day 1','STATE 1':'IHSA State Final – Day 1','STATE DAY 1':'IHSA State Final – Day 1','STATE #2':'IHSA State Final – Day 2','STATE 2':'IHSA State Final – Day 2','STATE DAY 2':'IHSA State Final – Day 2','State':'IHSA State Final',
 'STATE1':'IHSA State Final – Day 1 (front 9)','STATE2':'IHSA State Final – Day 1 (back 9)','STATE3':'IHSA State Final – Day 2 (front 9)','STATE4':'IHSA State Final – Day 2 (back 9)',
 'ST.CHAREAST':'St. Charles East','ST.CH. N.':'St. Charles North','W. AURORA':'West Aurora','WA':'West Aurora','WEST AURO':'West Aurora','WAUBONSIE':'Waubonsie Valley','Waubonsie Vall':'Waubonsie Valley','WVHS':'Waubonsie Valley',
 'WEGO':'West Chicago','WHEAT NORT':'Wheaton North','WHEATON N':'Wheaton North','WHEATON N.':'Wheaton North','WHEATONNO':'Wheaton North','WN':'Wheaton North','WN. NORTH':'Wheaton North','WNHS':'Wheaton North','Wnhs':'Wheaton North',
 'WWS':'Wheaton Warrenville South','Wheaton South':'Wheaton Warrenville South','Vern McGonagle Invite':'Vern McGonagle Invitational','Panther Invite':'Panther Invitational','Geneseo Pizza Hut Invitational':'Geneseo Invitational (Pizza Hut)','Quad (Lockport / DGS / Naperville North)':'Quad (Lockport / Downers Grove South / Naperville North)'};
-const evName=(ev,h)=>{if(ev==='LP')return h===18?'LaSalle-Peru Invitational':'Lockport';return EVN[ev]||ev};
+const evName=(ev,h)=>{if(ev==='LP')return h===18?'LaSalle-Peru Invitational':'Lockport';return EVN[ev]||ev.replace(/^Redhawk Open/,'Bob Sterr Invitational (Redhawk Open)')};
 const NOVS=/Invitational|Tournament|Quad|Triangular|Match Play|Open|Scramble|Cup|IHSA|DVC|Match-Match|City Meet|season|record|results not|Best Ball/i;
 let TT=null;const evLabel=(y,ev,h0)=>{if(!TT){TT=new Map();for(const t of D.T)if(t[1]===0)TT.set(t[0]+'|'+t[2],[t[7],t[3]])}const tv=TT.get(y+'|'+ev)||[],ty=tv[0],h=h0??tv[1];const nm=evName(ev,h);return (ty&&/^(Dual|Conference|Quad)$/.test(ty)&&!/^vs\.? /i.test(nm)&&!NOVS.test(nm)?'vs ':'')+nm};
 const courseOf=(y,ev)=>{const r=D.R.find(r=>r[0]===y&&r[1]===0&&r[3]===ev&&r[9]);return r?r[9]:''};
