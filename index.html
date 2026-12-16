@@ -328,7 +328,7 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 .arch .al a:hover,.arch .apn a:hover{text-decoration:underline}
 .arch .al button{margin-left:auto;font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:5px 13px;font-size:14px;cursor:pointer}
 .arch .aph{position:relative;background:#222}
-.arch .aph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arch .aph{cursor:zoom-in;overflow:hidden}.arch .aph img{position:absolute;inset:0;width:100%;height:100%}.arch .aph .afg{object-fit:contain}.arch .aph .abg{object-fit:cover;filter:blur(14px) brightness(.45);transform:scale(1.15)}
 .arch .aph i{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-style:normal;font-size:12px;color:#ddd;background:linear-gradient(transparent,rgba(0,0,0,.85))}
 .arch .apn{background:#1c1c1c;border-left:1px solid #333;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .arch .apb{font-family:Oswald,sans-serif;font-size:38px;font-weight:600;line-height:1;color:#e3c35a}
@@ -805,9 +805,9 @@ function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.r
   const yl=(m.ssn?m.ssn+' ':'')+m.y,hof=m.n&&HOF[m.n],pg=m.n?`<a href="#p-${slug(m.n)}">${esc(m.n)}’s Player Page →</a>`:`<a href="#s-${m.y}">See the ${m.y} Season →</a>`;
   const pnl=hof?`<div class="apn"><div class="ahm">${hofMedal}</div><div class="aps">Hall of Fame · ${hof.y}</div><div class="apl">${m.lines}</div>${pg}</div>`:`<div class="apn"><div class="apb">${esc(m.big)}</div><div class="aps">${esc(m.sub)}</div><div class="apl">${m.lines}</div>${pg}</div>`;
   const pf=m.y===1974?(m.ssn==='Spring'?'1974':'1974-fall'):String(m.y),cap=`${yl} Team Photo${m.n?' · '+esc(m.n)+' & Teammates':''} · Yearbook`;
-  const side=hof?pnl:`<div class="aph"><img src="assets/team/${pf}.jpg" alt="${yl} Naperville Central boys golf team photo" onerror="this.parentNode.replaceWith(this.parentNode.nextElementSibling.content.cloneNode(true))"><i>${cap}</i></div><template>${pnl}</template>`;
+  const side=hof?pnl:`<div class="aph" title="View full photo"><img class="abg" src="assets/team/${pf}.jpg" alt="" aria-hidden="true"><img class="afg" src="assets/team/${pf}.jpg" alt="${yl} Naperville Central boys golf team photo" onerror="this.parentNode.replaceWith(this.parentNode.nextElementSibling.content.cloneNode(true))"><i>${cap}</i></div><template>${pnl}</template>`;
   el.innerHTML=`<div class="arch"><div class="atx"><div class="ak"><span>★ From the Archive</span><span>${ARCH.length} Moments on File</span></div><div class="ahd"><div class="ay">${yl}</div><div class="ah">${m.h}</div></div><p class="ab">${m.b}</p><div class="al"><a href="#s-${m.y}">See the ${m.y} Season →</a>${cl?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>${side}</div>`;
-  el.querySelector('#archNext').onclick=()=>renderArch(el)}
+  el.querySelector('#archNext').onclick=()=>renderArch(el);const ph=el.querySelector('.aph');if(ph)ph.onclick=()=>openPhoto({f:pf,lab:m.y===1974?m.ssn:'',sy:m.y===1974?(m.ssn==='Spring'?'1973–1974':'1974–1975'):(+m.y<1974?(m.y-1)+'–'+m.y:m.y+'–'+(+m.y+1))},m.y)}
 
 function picsFor(y){return PNOTE[y]||[{f:String(y),lab:'',sy:+y<1974?(y-1)+'–'+y:y+'–'+(+y+1)}]}
 function openPhoto(p,y){const d=document.createElement('div');d.className='lbox';d.setAttribute('role','dialog');d.setAttribute('aria-label',y+' team photo');d.innerHTML=`<img src="assets/team/${p.f}.jpg" alt="${y} Naperville Central boys golf ${p.lab?p.lab.toLowerCase()+' ':''}team photo"><p>${y} ${p.lab?p.lab+' ':''}Team Photo · From the ${p.sy} Naperville Central Yearbook · Tap or click anywhere to close</p>`;const close=()=>{d.remove();removeEventListener('keydown',k)};const k=e=>{if(e.key==='Escape')close()};d.onclick=close;addEventListener('keydown',k);document.body.append(d)}
