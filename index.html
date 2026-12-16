@@ -621,7 +621,7 @@ function season(y){
     const a9=avg(9),a18=avg(18);
     const best=h=>sc.filter(t=>t[3]===h).sort((p,q)=>(p[4]-(p[5]??h*16))-(q[4]-(q[5]??h*16)))[0];
     const b9=best(9),b18=best(18);
-    const tiles=o.tiles2||[[rec||'–','Dual Record'],[s.crec||'–','Conference Record'],[s.dv||'–',y>=1975?'DVC Finish':'Conference Finish']];
+    const stF=PROG.state.find(x=>x[0]===y);const tiles=o.tiles2||[[rec||'–','Dual Record'],...(s.crec||!stF?[[s.crec||'–','Conference Record']]:[]),[s.dv||'–',y>=1975?'DVC Finish':'Conference Finish'],...(stF?[[stF[1],'IHSA State Finish','Team Total '+stF[2]]]:[])];
     tiles.push([a9?a9.a.toFixed(1):'–','Team Average · 9 Holes',a9&&a9.tp!=null?tp(a9.tp,1):''],[a18?a18.a.toFixed(1):'–','Team Average · 18 Holes',a18&&a18.tp!=null?tp(a18.tp,1):''],[b18?b18[4]:(b9?b9[4]:'–'),b18?'Best Team Score · 18':'Best Team Score · 9',b18?lab(evLabel(y,b18[2])):(b9?lab(evLabel(y,b9[2])):'')]);
     if(o.tiles2){tiles[0]=[rec||'–','Dual Record']}
     const rows=rowsIn.sort((a,b)=>{const k=x=>x.s.n9?(x.s.s9/x.s.n9):x.s.n18?x.s.s18/x.s.n18/2:99;return k(a)-k(b)});
