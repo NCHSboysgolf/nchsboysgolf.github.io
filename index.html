@@ -315,19 +315,29 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 
 /* from the archive (Seasons page) */
 #arch{margin:0 0 24px}
-.arch{background:#fbf8ef;color:#1a1a1a;border:1px solid #e4dcc6;border-radius:6px;padding:20px 26px 18px;box-shadow:0 4px 16px rgba(0,0,0,.07);position:relative}
-.arch::after{content:'';position:absolute;inset:7px;border:1px dashed #d8ceb2;border-radius:3px;pointer-events:none}
-.arch .ak{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px double #1a1a1a;padding-bottom:7px;margin-bottom:12px;font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:.12em;font-size:14px;font-weight:600}
-.arch .ak span:last-child{color:#8a7d5c;font-size:12px}
-.arch .row{display:flex;gap:22px;align-items:baseline}
-.arch .ay{font-family:Oswald,sans-serif;font-size:42px;font-weight:700;color:var(--red);line-height:1;flex:none}
-.arch .ah{font-family:Georgia,'Times New Roman',serif;font-size:clamp(20px,2.2vw,26px);font-weight:700;line-height:1.2;margin:0 0 6px}
-.arch .ab{font-family:Georgia,'Times New Roman',serif;font-size:16.5px;line-height:1.5;color:#333;margin:0 0 12px}
-.arch .ab a{color:inherit}
-.arch .al{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:1}
-.arch .al a{font-weight:700;color:#b30e29;text-decoration:none}.arch .al a:hover{text-decoration:underline}
-.arch .al button{margin-left:auto;font:inherit;font-weight:700;background:#1a1a1a;color:#fff;border:0;border-radius:999px;padding:7px 15px;cursor:pointer}
-@media (max-width:600px){.arch .row{flex-direction:column;gap:4px}.arch .al button{margin-left:0}.arch .ak span:last-child{display:none}}
+.arch{display:grid;grid-template-columns:1fr 300px;background:#111;color:#fff;border-radius:8px;overflow:hidden;border-top:4px solid #c9a227;min-height:280px}
+.arch .atx{padding:22px 26px}
+.arch .ak{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e3c35a;margin-bottom:10px}
+.arch .ak span:last-child{color:#999}
+.arch .ay{font-family:Oswald,sans-serif;font-size:clamp(40px,5vw,52px);font-weight:600;line-height:1;color:#e3c35a}
+.arch .ah{font-family:Oswald,sans-serif;font-size:clamp(22px,2.6vw,28px);font-weight:600;margin:4px 0 8px}
+.arch .ab{color:#ddd;font-size:17px;line-height:1.5;margin:0 0 16px}
+.arch .ab a{color:#fff}
+.arch .al{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.arch .al a,.arch .apn a{font-weight:700;color:#e3c35a;text-decoration:none}
+.arch .al a:hover,.arch .apn a:hover{text-decoration:underline}
+.arch .al button{margin-left:auto;font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+.arch .aph{position:relative;background:#222}
+.arch .aph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arch .aph i{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-style:normal;font-size:12px;color:#ddd;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.arch .apn{background:#1c1c1c;border-left:1px solid #333;padding:22px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.arch .apb{font-family:Oswald,sans-serif;font-size:72px;font-weight:600;line-height:1;color:#e3c35a}
+.arch .ahm svg{width:110px;height:110px;display:block;margin-bottom:8px}
+.arch .aps{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#bbb;margin:6px 0 12px}
+.arch .apl{display:flex;flex-direction:column;gap:4px;font-size:15px;color:#ccc;margin-bottom:14px}
+.arch .apl b{color:#fff;font-size:17px}
+.arch .apn a{font-size:14px}
+@media (max-width:700px){.arch{grid-template-columns:1fr}.arch .aph{height:220px}.arch .apn{border-left:0;border-top:1px solid #333}.arch .al button{margin-left:0}.arch .ak span:last-child{display:none}}
 
 /* team photos */
 .phr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
@@ -782,16 +792,21 @@ function route(){
 
 let ARCH=null,archLast=-1;
 function archMoments(){
-  const M=[],pn=n=>{const p=P.find(x=>x.name===n);return p?plink(p):esc(n)},sc=a=>a.map(([v,d])=>`${v} (${d===0?'E':d>0?'+'+d:d})`).join(' and ');
-  for(const [y,pl,t,ssn] of PROG.state){const best=pl==='3rd';M.push({y,h:best?'Third in the State':`${pl} Place at State`,b:best?`The Redhawks placed 3rd as a team at the IHSA State Tournament, still the best team finish in program history. They also won the Sectional title that year, the first in program history.`:`The Redhawks qualified for the IHSA State Tournament as a team and finished ${pl}${ssn?` in the ${ssn.toLowerCase()} season`:''} with a team total of ${t}.`})}
-  M.push({y:2002,h:'Sectional Champions',b:'The Redhawks won the IHSA Sectional title, the second in program history, then placed 5th as a team at State.'});
-  for(const [n,pl,y,s] of PROG.top10)M.push({y,h:`${pl} at State`,b:`${pn(n)} finished ${pl} individually at the IHSA State Tournament, shooting ${sc(s)}.`});
-  for(const [n,tt,yr,s] of PROG.med){const ys=String(yr).split(' & ').map(Number);ys.forEach((y,i)=>{const sh=ys.length>1?[s[i]]:s;M.push({y,h:`${tt.join(' & ')} Champion`,b:`${pn(n)} won the individual IHSA ${tt.join(' and ')} title${tt.length>1?'s':''}${sh.length?` with ${sh.length>1?'rounds of ':'a '}${sc(sh)}`:''}.`})})}
-  for(const a of D.A.filter(a=>a[3]==='Y'))M.push({y:a[0],h:'DVC Player of the Year',b:`${pn(a[1])} was named DuPage Valley Conference Player of the Year.`});
+  const M=[],pn=n=>{const p=P.find(x=>x.name===n);return p?plink(p):esc(n)},sc=a=>a.map(([v,d])=>`${v} (${d===0?'E':d>0?'+'+d:d})`).join(' and '),
+    tp=d=>d===0?'E':d>0?'+'+d:String(d).replace('-','−'),ln=(l,[v,d])=>`<span>${l} <b>${v}</b> (${tp(d)})</span>`;
+  for(const [y,pl,t,ssn] of PROG.state){const best=pl==='3rd';M.push({y,ssn:ssn||'',h:best?'Third in the State':`${pl} Place at State`,b:best?`The Redhawks placed 3rd as a team at the IHSA State Tournament, still the best team finish in program history. They also won the Sectional title that year, the first in program history.`:`The Redhawks qualified for the IHSA State Tournament as a team and finished ${pl}${ssn?` in the ${ssn.toLowerCase()} season`:''} with a team total of ${t}.`,big:pl,sub:'IHSA State Tournament · Team',lines:`<span>Team Total <b>${t}</b></span>`})}
+  M.push({y:2002,h:'Sectional Champions',b:'The Redhawks won the IHSA Sectional title, the second in program history, then placed 5th as a team at State.',big:'1st',sub:'IHSA Sectional · Team',lines:'<span>Then <b>5th</b> at State</span>'});
+  for(const [n,pl,y,s] of PROG.top10){const tot=s.reduce((a,x)=>[a[0]+x[0],a[1]+x[1]],[0,0]);M.push({y,ssn:y===1974?'Fall':'',n,h:`${pl} at State`,b:`${pn(n)} finished ${pl} individually at the IHSA State Tournament, shooting ${sc(s)}.`,big:pl,sub:'IHSA State Tournament',lines:s.map((x,k)=>ln('Round '+(k+1),x)).join('')+(s.length>1?ln('Two-Day Total',tot):'')})}
+  for(const [n,tt,yr,s] of PROG.med){const ys=String(yr).split(' & ').map(Number);ys.forEach((y,i)=>{const sh=ys.length>1?[s[i]]:s;M.push({y,n,h:`${tt.join(' & ')} Champion`,b:`${pn(n)} won the individual IHSA ${tt.join(' and ')} title${tt.length>1?'s':''}${sh.length?` with ${sh.length>1?'rounds of ':'a '}${sc(sh)}`:''}.`,big:'1st',sub:'IHSA '+tt.join(' & '),lines:sh.length?sh.map((x,k)=>ln(sh.length>1?tt[k]||'Round '+(k+1):'Winning Score',x)).join(''):'<span>Winning score not on file</span>'})})}
+  for(const a of D.A.filter(a=>a[3]==='Y')){const c=D.C.filter(r=>r[0]===a[0]&&r[1]===0&&D.names[r[2]]===a[1])[0];M.push({y:a[0],n:a[1],h:'DVC Player of the Year',b:`${pn(a[1])} was named DuPage Valley Conference Player of the Year.`,big:'POY',sub:'DuPage Valley Conference',lines:c&&c[7]?`<span>9-Hole Average <b>${(c[8]/c[7]).toFixed(2)}</b></span>${c[11]?`<span>18-Hole Average <b>${(c[12]/c[11]).toFixed(2)}</b></span>`:''}`:'<span>Player of the Year</span>'})}
   return M;
 }
 function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.random()*ARCH.length)}while(ARCH.length>1&&i===archLast);archLast=i;const m=ARCH[i];const cl=(D.CL||[]).find(c=>c[0]===m.y);
-  el.innerHTML=`<div class="arch"><div class="ak"><span>From the Archive</span><span>${ARCH.length} Moments on File</span></div><div class="row"><div class="ay">${m.y}</div><div><div class="ah">${m.h}</div><p class="ab">${m.b}</p></div></div><div class="al"><a href="#s-${m.y}">See the ${m.y} Season →</a>${cl?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Read the ${m.y} Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>`;
+  const yl=(m.ssn?m.ssn+' ':'')+m.y,hof=m.n&&HOF[m.n],pg=m.n?`<a href="#p-${slug(m.n)}">${esc(m.n)}’s Player Page →</a>`:`<a href="#s-${m.y}">See the ${m.y} Season →</a>`;
+  const pnl=hof?`<div class="apn"><div class="ahm">${hofMedal}</div><div class="aps">NCHS Athletic Hall of Fame · ${hof.y}</div><div class="apl">${m.lines}</div>${pg}</div>`:`<div class="apn"><div class="apb">${esc(m.big)}</div><div class="aps">${esc(m.sub)}</div><div class="apl">${m.lines}</div>${pg}</div>`;
+  const pf=m.y===1974?(m.ssn==='Spring'?'1974':'1974-fall'):String(m.y),cap=`${yl} Team Photo${m.n?' · '+esc(m.n)+' & Teammates':''} · Yearbook`;
+  const side=hof?pnl:`<div class="aph"><img src="assets/team/${pf}.jpg" alt="${yl} Naperville Central boys golf team photo" onerror="this.parentNode.replaceWith(this.parentNode.nextElementSibling.content.cloneNode(true))"><i>${cap}</i></div><template>${pnl}</template>`;
+  el.innerHTML=`<div class="arch"><div class="atx"><div class="ak"><span>★ From the Archive</span><span>${ARCH.length} Moments on File</span></div><div class="ay">${yl}</div><div class="ah">${m.h}</div><p class="ab">${m.b}</p><div class="al"><a href="#s-${m.y}">See the ${m.y} Season →</a>${cl?`<a href="${esc(cl[1])}" target="_blank" rel="noopener">Newspaper Coverage →</a>`:''}<button type="button" id="archNext">Another Moment ↻</button></div></div>${side}</div>`;
   el.querySelector('#archNext').onclick=()=>renderArch(el)}
 
 function picsFor(y){return PNOTE[y]||[{f:String(y),lab:'',sy:+y<1974?(y-1)+'–'+y:y+'–'+(+y+1)}]}
