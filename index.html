@@ -556,7 +556,7 @@ function records(){
     const who=y=>team?`<a href="#s-${y.yr}">${esc(y.yr)} Redhawks</a>`:plink(y.p);
     const det=y=>[!team?esc(y.yr):'',y.ev!=null?esc(y.ev):'',hasN?`${y.n} ${team?'Scores':'Rounds'}`:''].filter(Boolean).join(' · ');
     const par=y=>`<em class="${tpc(y.tp)}">${tp(y.tp,y.d)}</em>`;
-    const lab=`<p class="rk1">${yr==='all'?'Program Record':esc(yr)+' Leader'}</p><p class="rcat">${esc(c[1])}</p>`;
+    const lab=`<p class="rk1">${yr==='all'?'Program Record':esc(yr)+' Season'}</p><p class="rcat">${esc(c[1])}</p>`;
     const names=top.length>3?`${top.length}-Way Tie`:top.map(who).join('<br>'),sm=top.length>3?top.map(who).join(', '):top.length>1?'Tied for the '+(yr==='all'?'record':'lead'):det(x);
     const first=`<div class="r1">${lab}<div class="rval">${esc(x.val)}${par(x)}</div><h2>${names}</h2><p>${sm}</p></div>`;
     const dec=new Map();for(const y of list(state.cat,state.lv,'all',1)){const k=Math.floor(+String(y.yr).slice(-4)/10)*10,q=dec.get(k);if(!q||y.key<q[0].key-1e-9||(Math.abs(y.key-q[0].key)<1e-9&&+y.val<+q[0].val))dec.set(k,[y]);else if(Math.abs(y.key-q[0].key)<1e-9&&y.val==q[0].val)q.push(y)}
