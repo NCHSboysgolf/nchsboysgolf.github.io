@@ -489,6 +489,10 @@ body .rnext li.hf{grid-template-columns:52px 46px minmax(0,1fr) auto}body .rnext
 /* head coaches: headshot beside the name */
 .coaches.open .coach{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:16px;align-content:start;justify-items:start}.coaches.open .coach>*{grid-column:2}.coaches.open .coach>.cph{grid-column:1;grid-row:1/span 4;width:84px;height:auto;aspect-ratio:4/5;object-fit:cover;background:#fff;padding:3px;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.35);align-self:start}.coaches.open .coach>dl{grid-column:1/-1;width:100%;margin-top:12px}.coaches.open .coach>.hofc{margin:4px 0}
 a.pfi{transition:transform .15s}a.pfi:hover{transform:scale(1.08)}.pf:has(a.pfi:hover) .pfn>a,.hf:has(a.pfi:hover) .rw a{text-decoration:underline}
+/* record book: headshot for #1 */
+.r1h{display:flex;align-items:center;gap:22px;margin-top:20px}.r1h .r1t{min-width:0}.r1h .r1t h2{margin-top:0}.r1p{display:flex;flex-wrap:wrap;gap:14px;flex:none}.r1f{display:block;width:128px;box-sizing:border-box;background:#fff;padding:6px;box-shadow:0 8px 20px rgba(0,0,0,.38);transform:rotate(-2deg);transition:transform .2s}.r1f:nth-child(even){transform:rotate(1.6deg)}.r1f:hover{transform:rotate(0) scale(1.03)}.r1f img,.r1f svg{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.r1h.tie,.r1h.many{flex-direction:column;align-items:flex-start;gap:16px}.r1h.tie .r1f{width:108px}.r1h.many .r1f{width:68px;padding:4px}.r1h.many .r1p{gap:12px;flex:0 1 auto}
+@media(max-width:800px){.r1h{gap:16px}.r1f{width:104px}.r1h.tie .r1f{width:92px}.r1h.many .r1f{width:58px}}
 </style>
 
 <script>
@@ -671,7 +675,9 @@ function records(){
     const G=[...grp],tms=n=>n===2?'twice':n===3?'three times':n+' times',rep=G.filter(q=>q[1].length>1);
     const wh=l=>l.map(y=>(yr==='all'&&!team?esc(y.yr)+' ':'')+(y.ev!=null?esc(y.ev):'')).filter(Boolean).join('<br>');
     const names=G.length>3?`${G.length}-Way Tie`:G.map(q=>q[0]).join('<br>'),sm=G.length===1?(top.length>1?`<b>${team?'Did':'Shot'} it ${tms(top.length)}</b><br>${wh(top)}`:det(x)):(G.length>3?G.map(q=>q[0]+(q[1].length>1?` (${tms(q[1].length)})`:'')).join(', '):'Tied for the '+(yr==='all'?'record':'lead')+rep.map(q=>`. ${q[0]} shot it ${tms(q[1].length)}`).join(''));
-    const first=`<div class="r1">${lab}<div class="rval">${esc(x.val)}${par(x)}</div><h2>${names}</h2><p>${sm}</p></div>`;
+    /* headshot for the #1 golfer, or for everyone tied at #1 */
+    const tp1=team?[]:[...new Map(top.map(y=>[y.p.slug,y.p])).values()],face=p=>`<a class="r1f" href="#p-${esc(p.slug)}" aria-label="See ${esc(p.name)}’s page" title="${esc(p.name)}">${(D.HS||{})[p.slug]?`<img src="assets/heads/${p.slug}.jpg" alt="${esc(p.name)}">`:headBlank(1)}</a>`,hd=tp1.length?`<div class="r1h${tp1.length===1?'':tp1.length<4?' tie':' many'}"><div class="r1p">${tp1.map(face).join('')}</div>`:'';
+    const first=`<div class="r1">${lab}<div class="rval">${esc(x.val)}${par(x)}</div>${hd}<div class="r1t"><h2>${names}</h2><p>${sm}</p></div>${hd?'</div>':''}</div>`;
     const dec=new Map();for(const y of list(state.cat,state.lv,'all',1)){const k=Math.floor(+String(y.yr).slice(-4)/10)*10,q=dec.get(k);if(!q||y.key<q[0].key-1e-9||(Math.abs(y.key-q[0].key)<1e-9&&+y.val<+q[0].val))dec.set(k,[y]);else if(Math.abs(y.key-q[0].key)<1e-9&&y.val==q[0].val)q.push(y)}
     const dw=q=>[...new Map(q.map(y=>[who(y),y])).keys()].join(', '),dd=q=>q.length>1?[...new Set(q.map(y=>y.yr))].join(', '):[team?'':esc(q[0].yr),q[0].ev!=null?esc(q[0].ev):'',hasN?`${q[0].n} ${team?'Scores':'Rounds'}`:''].filter(Boolean).join(' · ');
     const decs=`<div class="rprog"><h2>Best by Decade</h2><p class="sub">The best mark on file from each decade.</p><ol>${[...dec.keys()].sort((m,n)=>n-m).map(k=>{const q=dec.get(k);return `<li><span class="ryr">${k}s</span><span class="rw"><b>${dw(q)}</b><small>${dd(q)}</small></span><span class="rv">${esc(q[0].val)}${q[0].tp==null?'<em></em>':par(q[0])}</span></li>`}).join('')}</ol><p class="rsm">Some seasons before 2000 are missing scores.${career?' Careers are listed by their final season.':''}</p></div>`;
