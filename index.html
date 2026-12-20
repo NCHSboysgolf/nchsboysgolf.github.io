@@ -463,10 +463,16 @@ body .hsheet small,body .mcard small{font-size:var(--f-det)!important;font-weigh
 body .stats.open em,body .rnext small,body .hsheet span,body .mcard em,body .stx span,body .stx strong,body .sc small,body .vlist small,body .ngrid small,body .plist small,body .pst em,body .rsm,body .hhm,body .aphoto i{font-size:var(--f-det)!important}
 body .hsheet b em,body .rhero .hsheet em{font:700 16px/1 "Source Sans 3",sans-serif!important}
 body .sub,body .band p{font-size:var(--f-label)}body table.t th{font-size:14px}
-@media(max-width:800px){body .mcard .lg.lg{font-size:30px!important}body .rnext .rw b,body .rnext .rw a,body .hsheet strong,body .hsheet strong a{font-size:17px!important}}
-@media(max-width:350px){body .mcard b,body .hsheet b{font-size:32px!important}body .mcard .lg.lg{font-size:24px!important}}
+@media(max-width:800px){body .rnext .rw b,body .rnext .rw a,body .hsheet strong,body .hsheet strong a{font-size:17px!important}}
+@media(max-width:350px){body .mcard b,body .hsheet b{font-size:32px!important}}
 /* media: the year is the link to that season */
 .mside h2 a{color:inherit;text-decoration:none}.mside h2 i{font:700 .56em/1 "Source Sans 3",sans-serif;vertical-align:.16em;margin-left:.3em;display:inline-block;transition:transform .15s}.mside h2 a:hover,.mside h2 a:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}.mside h2 a:hover i{transform:translateX(5px)}
+/* Meet a Redhawk: every golfer gets the same card - two equal boxes */
+.rhero.arc .mcard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.rhero.arc .mcard>div{padding-bottom:14px}.rhero.arc .mcard small{min-height:48px}
+.mhof{display:flex;align-items:center;gap:18px;margin-bottom:10px}.mhof .myrs{margin-bottom:0}.mmed{flex:none;width:104px}.mmed svg{display:block;width:100%;height:auto}
+@media(min-width:801px) and (max-width:1100px){#meet .wrap{grid-template-columns:minmax(0,1fr)}#meet .mtx{max-width:none}#meet .abody{min-height:0}#meet .aprint{justify-self:start;margin-left:14px;margin-bottom:26px}}
+@media(min-width:1101px){#meet .wrap{grid-template-columns:minmax(0,1fr) auto}#meet .mtx{max-width:none}#meet .abody{min-height:308px;display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:800px){.mmed{width:84px}.mhof{gap:14px}.rhero.arc .mcard small{min-height:66px}.rhero.arc .mcard em{min-height:2.5em}}@media(max-width:350px){.rhero.arc .mcard em{min-height:3.75em}}
 </style>
 
 <script>
@@ -698,10 +704,10 @@ function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'|
  {const y=yl(x=>x[4]==='Y');if(y.length)F(box('Red &amp; White Award',y.length>1?y.length+'×':y[0],y.length>1?y.join(', '):'',0,1))}
  F(...p.sub70.map(r=>box('Sub-70 Club',r[5],r[0]+(r[6]!=null?` (${sgn(r[5]-r[6])})`:''),1)));
  const used=new Set(),take=c=>{const x=c.find(v=>!used.has(v.h)&&!used.has(v.n))||c.find(v=>!used.has(v.h));if(x){used.add(x.n);used.add(x.h)}return x};let bx=facts.map(take).filter(Boolean);
- while(bx.length>6){let i=bx.map(v=>!!v.y).lastIndexOf(true);bx.splice(i<0?bx.length-1:i,1)}
- if(bx.length===1){const more=take(facts.flat().filter(v=>!v.y))||take(sc.slice().reverse().map(([h,v,d])=>box(`Best ${h} Holes`,v,d==null?'':sgn(d),d<0)));if(more)bx.push(more)}
- const yt=p.y0===p.y1?p.y0:p.y0+'–'+p.y1,card=(hof?`<div class="hbigm">${hofMedal}</div>`:'')+(bx.length?`<div class="mcard n${bx.length}">${bx.map(v=>`<div><small>${v.h}</small><b${/[a-z]/.test(v.n)&&v.n.length>4?' class="lg"':''}>${esc(v.n)}</b><em class="${v.u?'under':''}">${esc(v.t)||'&nbsp;'}</em></div>`).join('')}</div>`:'');
- return `<section class="rhero arc" id="meet"><span class="aghost" aria-hidden="true">${p.y1}</span><div class="wrap"><div class="ahead"><p class="atitle">Meet a Redhawk Golfer</p><button type="button" id="meetNext" onclick="nextMeet()">Tee Up Another ↻</button></div><div class="abody"><h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p class="myrs">Varsity ${yt}</p><p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a></div></div>${card?`<div class="aprint"><div class="aphoto mscore">${card}</div></div>`:''}</div></section>`}
+ bx=bx.slice(0,2);
+ if(bx.length===1){const more=take(facts.flat().filter(v=>!v.y))||take(sc.slice().reverse().map(([h,v,d])=>box(`Best ${h} Holes`,v,d==null?'':sgn(d),d<0)));bx.push(more||box('Varsity Seasons',p.y1-p.y0+1,p.y0===p.y1?p.y0:p.y0+'–'+p.y1))}
+ const yt=p.y0===p.y1?p.y0:p.y0+'–'+p.y1,card=(bx.length?`<div class="mcard n${bx.length}">${bx.map(v=>`<div><small>${v.h}</small><b>${esc(v.n)}</b><em class="${v.u?'under':''}">${esc(v.t)||'&nbsp;'}</em></div>`).join('')}</div>`:'');
+ return `<section class="rhero arc" id="meet"><span class="aghost" aria-hidden="true">${p.y1}</span><div class="wrap"><div class="ahead"><p class="atitle">Meet a Redhawk Golfer</p><button type="button" id="meetNext" onclick="nextMeet()">Tee Up Another ↻</button></div><div class="abody">${hof?`<div class="mhof"><div class="mmed">${hofMedal}</div><div>`:''}<h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p class="myrs">Varsity ${yt}</p>${hof?'</div></div>':''}<p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a></div></div>${card?`<div class="aprint"><div class="aphoto mscore">${card}</div></div>`:''}</div></section>`}
 const topOf=e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight,behavior:'smooth'});
 function nextMeet(){document.getElementById('meet').outerHTML=meetCard();fitArch();document.getElementById('meetNext').focus({preventScroll:true});if(innerWidth<=800)topOf(document.getElementById('meet'))}
 let pltr='A';
