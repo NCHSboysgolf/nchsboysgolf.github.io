@@ -488,6 +488,7 @@ body .rnext li.hf{grid-template-columns:52px 46px minmax(0,1fr) auto}body .rnext
 @media(max-width:350px){#meet .hsb,#meet .hsp{width:90px}body .rhero.arc .hsw .mname2{font-size:32px!important}}
 /* head coaches: headshot beside the name */
 .coaches.open .coach{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:16px;align-content:start;justify-items:start}.coaches.open .coach>*{grid-column:2}.coaches.open .coach>.cph{grid-column:1;grid-row:1/span 4;width:84px;height:auto;aspect-ratio:4/5;object-fit:cover;background:#fff;padding:3px;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.35);align-self:start}.coaches.open .coach>dl{grid-column:1/-1;width:100%;margin-top:12px}.coaches.open .coach>.hofc{margin:4px 0}
+a.pfi{transition:transform .15s}a.pfi:hover{transform:scale(1.08)}.pf:has(a.pfi:hover) .pfn>a,.hf:has(a.pfi:hover) .rw a{text-decoration:underline}
 </style>
 
 <script>
@@ -640,7 +641,9 @@ const scoreTp=([v,d])=>`${v} <span class="${d<0?'under':''}">(${d===0?'E':(d>0?'
 const stage=r=>{const e=String(r[3]),t=String(r[10]||'');if(/^(ihsa )?state/i.test(e)||t==='State')return 4;if(/^(ihsa )?sect(ional)?\b/i.test(e)||t==='Sectional')return 3;if(/^(ihsa )?reg(ional)?\b/i.test(e)||t==='Regional')return 2;if(/^(dvc|conference tournament|conf\.? tourn)/i.test(e))return 1;return 0};
 /* small headshot + name, used in the honors lists */
 const faceOf=n=>{const k=slug(n);return (D.HS||{})[k]||k==='bob-sterr'?`<img src="assets/heads/s/${k}.jpg" alt="" loading="lazy" width="96" height="120">`:headBlank(1)};
-const withFace=(n,h)=>`<span class="pf"><span class="pfi">${faceOf(n)}</span><span class="pfn">${h}</span></span>`;
+/* the headshot links to his player page (same link as his name) */
+const faceLink=n=>{const p=bySlug[slug(n)];return p?`<a class="pfi" href="#p-${esc(p.slug)}" tabindex="-1" aria-hidden="true">${faceOf(n)}</a>`:`<span class="pfi">${faceOf(n)}</span>`};
+const withFace=(n,h)=>`<span class="pf">${faceLink(n)}<span class="pfn">${h}</span></span>`;
 const linkName=n=>{const p=bySlug[slug(n)];return p?plink(p):esc(n)};
 const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Golf · History &amp; Records</b><br>Help us complete the record book. Stats are complete for 1983–1988, 1995–1996 and 2000 to today; other seasons come from newspaper archives and may be missing results. If you have scores, clippings or photos from any season, contact Head Coach Brad Neubauer at <a href="mailto:bneubauer@naperville203.org" style="color:#fff">bneubauer@naperville203.org</a>.</div></footer>`;
 
@@ -725,7 +728,7 @@ function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'|
  bx=bx.slice(0,2);
  if(bx.length===1){const more=take(facts.flat().filter(v=>!v.y))||take(sc.slice().reverse().map(([h,v,d])=>box(`Best ${h} Holes`,v,d==null?'':sgn(d),d<0)));bx.push(more||box('Varsity Seasons',p.y1-p.y0+1,p.y0===p.y1?p.y0:p.y0+'–'+p.y1))}
  const yt=p.y0===p.y1?p.y0:p.y0+'–'+p.y1,card=(bx.length?`<div class="mcard n${bx.length}">${bx.map(v=>`<div><small>${v.h}</small><b>${esc(v.n)}</b><em class="${v.u?'under':''}">${esc(v.t)||'&nbsp;'}</em></div>`).join('')}</div>`:'');
- return `<section class="rhero arc" id="meet"><span class="aghost" aria-hidden="true">${p.y1}</span><div class="wrap"><div class="ahead"><p class="atitle">Meet a Redhawk Golfer</p><button type="button" id="meetNext" onclick="nextMeet()">Tee Up Another ↻</button></div><div class="abody"><div class="hsw"><div class="hsb">${hs?`<a class="hsp" href="${pg}" aria-label="See ${esc(p.name)}’s page"><img src="assets/heads/${p.slug}.jpg" alt="${esc(p.name)}"></a><p>From the Team Yearbook Photo</p>`:`<div class="hsp blank">${headBlank()}</div><p>Photo Not Available</p>`}</div><div><h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p class="myrs">Varsity ${yt}</p>${hof?`<div class="mmed">${hofMedal}</div>`:''}</div></div><p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a></div></div>${card?`<div class="aprint"><div class="aphoto mscore">${card}</div></div>`:''}</div></section>`}
+ return `<section class="rhero arc" id="meet"><span class="aghost" aria-hidden="true">${p.y1}</span><div class="wrap"><div class="ahead"><p class="atitle">Meet a Redhawk Golfer</p><button type="button" id="meetNext" onclick="nextMeet()">Tee Up Another ↻</button></div><div class="abody"><div class="hsw"><div class="hsb">${hs?`<a class="hsp" href="${pg}" aria-label="See ${esc(p.name)}’s page"><img src="assets/heads/${p.slug}.jpg" alt="${esc(p.name)}"></a><p>From the Team Yearbook Photo</p>`:`<a class="hsp blank" href="${pg}" aria-label="See ${esc(p.name)}’s page">${headBlank(1)}</a><p>Photo Not Available</p>`}</div><div><h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p class="myrs">Varsity ${yt}</p>${hof?`<div class="mmed">${hofMedal}</div>`:''}</div></div><p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a></div></div>${card?`<div class="aprint"><div class="aphoto mscore">${card}</div></div>`:''}</div></section>`}
 const topOf=e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight,behavior:'smooth'});
 function nextMeet(){document.getElementById('meet').outerHTML=meetCard();fitArch();document.getElementById('meetNext').focus({preventScroll:true});if(innerWidth<=800)topOf(document.getElementById('meet'))}
 let pltr='A';
@@ -952,7 +955,7 @@ function honorsPage(sub){if(sub==='st')sub='sti';if(sub&&HCAT.some(c=>c[0]===sub
   const $=q=>app.querySelector(q);
   const runs=ys=>{const o=[];for(const v of [...new Set(ys)].sort((a,b)=>a-b)){const l=o[o.length-1];if(l&&v===l[1]+1)l[1]=v;else o.push([v,v])}return o.map(([a,b])=>a===b?a:a+'–'+b).join(', ')};
   const yl=y=>`<a href="#s-${y}">${y}</a>`,pl=(n,o,m=o+'s')=>`${n} ${n===1?o:m}`;
-  const row=(l,n,nm,sm,v='')=>`<li class="hf"><span class="rn">${l}</span><span class="pfi">${faceOf(n)}</span><span class="rw"><b>${nm}</b>${sm?`<small>${sm}</small>`:''}</span><span class="rv">${v}</span></li>`;
+  const row=(l,n,nm,sm,v='')=>`<li class="hf"><span class="rn">${l}</span>${faceLink(n)}<span class="rw"><b>${nm}</b>${sm?`<small>${sm}</small>`:''}</span><span class="rv">${v}</span></li>`;
   const sc1=x=>{const t=scoreTp(x);return t};
   const draw=()=>{const gi=HGRP.findIndex(g=>g.slice(1).some(c=>c[0]===hcat)),g=HGRP[gi];
     app.querySelectorAll('[data-hg]').forEach((b,i)=>b.setAttribute('aria-pressed',i===gi));
