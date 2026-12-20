@@ -499,6 +499,10 @@ a.pfi{transition:transform .15s}a.pfi:hover{transform:scale(1.08)}.pf:has(a.pfi:
 @media(min-width:640px){#rhero .rnext.rtwo{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--n),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;align-content:start}#rhero .rtwo li{grid-template-columns:38px minmax(0,1fr) auto;gap:10px;min-height:62px;box-sizing:border-box}#rhero .rtwo li.c2{border-top-color:transparent}}
 @media(min-width:640px) and (max-width:1239px){#rhero .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1240px){#rhero .wrap{grid-template-columns:440px minmax(0,1fr);gap:0 44px}#rhero .r1m{gap:0 26px}#rhero .r1m.team .rval{font-size:96px!important}#rhero .r1m.team .rval.lng{font-size:72px!important}}
+/* individual honors: same setup as the record book */
+@media(min-width:640px){#hhero .hc2,#hhero .hc3{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r2),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-content:start}#hhero .hlist li.hf{grid-template-columns:46px 46px minmax(0,1fr) auto;gap:10px;border-top:1px solid rgba(255,255,255,.28);margin-top:-1px}#hhero .hlist{overflow:hidden}#hhero .hlist .rv:empty{display:none}}
+@media(min-width:640px) and (max-width:1239px){#hhero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1240px){#hhero .wrap{grid-template-columns:298px minmax(0,1fr);gap:0 36px}#hhero .hc3{grid-template-rows:repeat(var(--r3),auto);grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}#hhero .hc3 li.hf{grid-template-columns:42px 46px minmax(0,1fr);gap:8px}body #hhero .rval{font-size:112px!important}}
 </style>
 
 <script>
@@ -997,7 +1001,9 @@ function honorsPage(sub){if(sub==='st')sub='sti';if(sub&&HCAT.some(c=>c[0]===sub
       else{let k=0;while(from<R.length&&k+R[from][1].length<=10){k+=R[from][1].length;from++}list=R.slice(0,from).flatMap(([y,l])=>l.map(x=>row(y,x.n,x.nm,''))).join('')}
       if(all.length>10){const nm=x=>withFace(x.n,`${x.nm}${det(x)?`<small>${esc(det(x))}</small>`:x.hm?'<small>Honorable Mention</small>':''}`);
         low=`<h2>${from?'Earlier Winners':'Every Season'}</h2>${hcat==='sti'?'<p class="sub">Golfers who advanced to State on their own, out of the Sectional (or the District in earlier years).</p>':hcat==='stt'?'<p class="sub">Golfers who played at State because the whole team qualified. Individual scores are not on file for 1968, 1969, 1973 or Spring 1974, and only some are on file for 1970 and Fall 1974.</p>':''}${hcat==='mvp'?'<p class="sub">MVP means he was named the team’s MVP. An average means he had the lowest varsity average that season.</p>':''}<dl class="hyears">${R.slice(from).map(([y,l])=>{const A=l.filter(x=>!x.hm),B=l.filter(x=>x.hm);return `<div><dt>${yl(y)}</dt><dd class="pfs">${[...A,...B].map(nm).join('')}</dd></div>`}).join('')}</dl>`}}
-    $('#hhero').innerHTML=`<div class="wrap"><div>${typeof big==='number'?`<div class="rval">${big}</div>`:big}<h2>${esc(ttl)}</h2><p>${esc(sm)}</p></div><div><p class="rk1 hrt">${esc(rt)}</p><ol class="rnext hlist">${list}</ol></div></div>`;
+    /* list in 1, 2 or 3 columns so it ends near the bottom of the left side */
+    const LI=list.split('<li').length-1,nc=LI<=3?1:LI<=6||hcat==='ch'?2:3,r3=Math.ceil(LI/3),r2=Math.ceil(LI/2);
+    $('#hhero').innerHTML=`<div class="wrap"><div>${typeof big==='number'?`<div class="rval">${big}</div>`:big}<h2>${esc(ttl)}</h2><p>${esc(sm)}</p></div><div><p class="rk1 hrt">${esc(rt)}</p><ol class="rnext hlist hc${nc}" style="--r3:${r3};--r2:${r2}">${list}</ol></div></div>`;
     $('#hlow').hidden=!low;$('#hlow').innerHTML=low?`<div class="wrap">${low}</div>`:''};
   app.querySelectorAll('[data-hg]').forEach(b=>b.onclick=()=>{hcat=HGRP[+b.dataset.hg][1][0];draw()});
   draw();
