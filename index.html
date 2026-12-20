@@ -565,6 +565,7 @@ body .slat.hd>*,body .t th,body .sbody .t th{font-size:14px}
 @media(max-width:1000px){.cgl{grid-template-columns:repeat(2,minmax(0,1fr))}.cbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.cgl{grid-template-columns:minmax(0,1fr)}.ctl>div{grid-template-columns:minmax(0,1fr)}.cnv a{font-size:19px}}
 body .coaches .coach>.hofc{font-size:12px!important;letter-spacing:.02em;padding-left:5px;padding-right:9px}@media(min-width:801px) and (max-width:1250px),(max-width:385px){body .coaches .coach>.hofc{font-size:11px!important;letter-spacing:0;line-height:1.3}}
+.cgl .cgh{display:inline-block;vertical-align:middle;margin:-8px 0 -3px 8px;line-height:0}.cgl .cgh svg{width:28px;height:28px;display:block}
 </style>
 
 <script>
@@ -1133,7 +1134,7 @@ function coachPage(sl){
 <section class="band sbody"><div class="wrap"><div class="${tl.length?'rlow cbio':'rlow one cbio'}"><div><h2>Career Summary</h2>${(CBIO[n]||[]).map(x=>`<p>${esc(x)}</p>`).join('')}</div>${tl.length?`<div><h2>Titles & Honors</h2><dl class="ctl">${tl.map(([k,v])=>`<div><dt>${k==='DVC Players of the Year'&&d.poy.length===1?'DVC Player of the Year':/(Titles|Teams)$/.test(k)&&({C:d.conf,D:/^DVC/.test(k)?d.dvct:d.reg,R:d.reg,S:/^State/.test(k)?d.st:d.sec})[k[0]].length===1?k.slice(0,-1):k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`:''}</div></div></section>
 ${d?`<section class="band sbody alt"><div class="wrap"><h2>Season by Season</h2><p class="sub">Dual records include only seasons with results on file. Red marks a championship.</p><div class="scroll"><table class="t cst"><thead><tr><th>Season</th><th class="c">Dual Record</th><th class="c">Conference Finish</th><th>Postseason</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>
 ${bst?`<section class="band dark"><div class="wrap"><h2>Best Scores Under ${esc(n.split(' ').pop())}</h2><div class="cbs">${bst}</div></div></section>`:''}
-${gl.length?`<section class="band sbody"><div class="wrap"><h2>Standout Golfers</h2><p class="sub">Individual State qualifiers, individual tournament champions, Top 10 finishers at State and DVC Players of the Year.</p><div class="cgl">${gl.map(([nm,h])=>withFace(nm,`${linkName(nm)}${grp(h)}`)).join('')}</div></div></section>`:''}`:''}
+${gl.length?`<section class="band sbody"><div class="wrap"><h2>Standout Golfers</h2><p class="sub">Individual State qualifiers, individual tournament champions, Top 10 finishers at State and DVC Players of the Year.</p><div class="cgl">${gl.map(([nm,h])=>withFace(nm,`${linkName(nm)}${HOF[nm]?`<a class="cgh" href="#honors-hof" title="Athletic Hall of Fame · ${HOF[nm].y}" aria-label="Athletic Hall of Fame, inducted ${HOF[nm].y}">${hofMedal}</a>`:''}${grp(h)}`)).join('')}</div></div></section>`:''}`:''}
 <section class="band sbody alt cnv"><div class="wrap">${nb.map((x,k)=>x?`<a href="#${cSlug(x[0])}"><small>${k?'Next':'Previous'} Head Coach</small>${k?`${esc(x[0])} →`:`← ${esc(x[0])}`}</a>`:'<span></span>').join('')}</div></section>`+footer();
   const bk=document.getElementById('cback');if(bk)bk.onclick=()=>{toCoaches=1};
 }
