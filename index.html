@@ -738,7 +738,7 @@ function season(y){
     const dvp=k=>{const m=(s.dv||'').match(new RegExp('(\\w+)\\s*\\('+k+'\\)','i'));return m?m[1]:'–'};
     const st=(k)=>{const t=s.ts.find(t=>t[7]==='State'&&half74(t[2])===k);return t&&t[12]?ord(+t[12]):'–'};
     // which 1974 season each award belongs to; anything not listed here shows under "Other 1974 Honors"
-    const W74={'Robb Rugg':{5:'F',6:'S'},'John Murtaugh':{5:'F'},'Terry Flynn':{6:'F'},'Jeff Hartlaub':{5:'S'},'Jim Minta':{4:'S'},'Mike Andrade':{4:'F'}};
+    const W74={'Robb Rugg':{5:'F',6:'S'},'John Murtaugh':{5:'F'},'Terry Flynn':{6:'F'},'Jeff Hartlaub':{5:'S'},'Jim Minta':{4:'S'},'Mike Heidorn':{4:'F'}};
     const half=k=>A.map(a=>a.map((v,i)=>i<2||!v||((W74[a[1]]||{})[i]||'')===k?v:'')).filter(a=>a.slice(2).some(Boolean));
     const hf=k=>{const h=awRows(half(k)),c=cols(honOf(h),finOf(h));return c?c+'<div class="sgap"></div>':''};
     const won=(ty,k)=>s.ts.some(t=>t[7]===ty&&half74(t[2])===k&&+t[12]===1),tg=(k,nm)=>[dvp(nm)==='1st'?'Conference Champions':'',won('Regional',k)?'Regional Champions':'',won('Sectional',k)?'Sectional Champions':'',st(k)!=='–'?'State '+st(k):''].filter(Boolean);
