@@ -513,6 +513,11 @@ body .rprog .rv{display:grid;grid-template-columns:auto 50px;align-items:baselin
 @media(max-width:350px){.rbt th,.rbt td{padding-left:4px;padding-right:4px}}
 @media(min-width:1001px) and (max-width:1179px){.rlow:has(.rbt){grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1180px){.rlow:has(.rbt){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px 56px}}
+/* names line up across a row even when one golfer's details wrap to two lines */
+#rhero .rtwo li{align-items:first baseline;padding:8px 0}
+.hlist:has(small) li.hf{align-items:start}.hlist:has(small) li.hf .rn,.hlist:has(small) li.hf .rw,.hlist:has(small) li.hf .rv{padding-top:7px}
+.pfs:has(small) .pf{align-items:flex-start}.pfs:has(small) .pfn{padding-top:4px}
+.slist a{align-items:flex-start!important}
 </style>
 
 <script>
