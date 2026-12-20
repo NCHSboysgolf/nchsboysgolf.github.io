@@ -395,6 +395,12 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 .tnone-in svg{width:22px;height:22px;margin-bottom:3px;color:#888}.tnone-in b{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#333}.tnone-in small{font-size:10px;margin-top:2px}
 @media(max-width:600px){.tnone-in{width:130px;height:82px}.tnone-in svg{width:18px;height:18px}.tnone-in b{font-size:10.5px}.tnone-in small{font-size:8.5px}}
 .tthumbs{display:flex;gap:14px;align-items:flex-start}.tthumbs .tthumb:nth-child(2){transform:rotate(-2deg)}.tthumbs .tthumb:nth-child(2):hover{transform:rotate(0) translateY(-3px) scale(1.04)}@media(max-width:600px){.tthumbs{flex-direction:column;gap:10px}}
+/* Redhawk red headers */@media(max-width:600px){.rbar::after{opacity:.07!important}}
+.rbar,.rhero,.shero{background:var(--red)}.rbar{border-top:0;position:relative;overflow:hidden}.rbar .wrap{position:relative;z-index:1}.rbar::after{content:'';position:absolute;right:-40px;top:50%;width:420px;height:420px;transform:translateY(-50%) rotate(-10deg);background:url(assets/logo.png) center/contain no-repeat;opacity:.13;mix-blend-mode:luminosity;pointer-events:none}
+.rbar+.rhero,.rbar+div>.rhero{border-top:1px solid rgba(255,255,255,.28)}
+.rtabs button,.rseg button{color:#fff}.rtabs button:hover{border-color:rgba(255,255,255,.5)}.rtabs button[aria-pressed=true]{border-color:#fff}.rseg,.rsub select{border-color:rgba(255,255,255,.6)}.rseg button[aria-pressed=true]{background:#fff;color:#a50d26}.rsub select{background:#a50d26}
+.rhero .rk1,.rhero .rcat,.rhero p,.rhero em,.rhero em.under,.rhero .under,.rhero .rn,.rhero .rw small,.rhero .ryr,.pst span,.pst em,.sinfo p,.sst span,.smed span{color:#fff!important}.sbody .sst span{color:var(--mute)!important}
+.rhero .rk1{font-size:18px}.pst em{font-weight:700}.rnext li{border-color:rgba(255,255,255,.28)}.smed:hover b{color:#fff}.shero .tee{fill:#fff}.sinfo .tags .tag.gold{background:#fff;color:#a50d26}.mact button{background:#fff;color:#a50d26}.sphoto:hover i{background:#000}
 </style>
 
 <script>
@@ -609,8 +615,8 @@ function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'|
  const sc=[];for(const h of [9,18]){const rs=p.rounds.filter(r=>r[1]===0&&!r[7]&&r[8]&&r[4]===h&&r[5]!=null).sort((x,y)=>x[5]-y[5]);if(rs.length)sc.push([h,rs[0][5],rs[0][6]!=null?rs[0][5]-rs[0][6]:null])}
  const tpm=d=>d==null?'':` (${d===0?'E':d>0?'+'+d:'−'+(-d)})`,hof=HOF[p.name],pg=`#p-${esc(p.slug)}`;
  const lines=sc.map(([h,v,d])=>`<span>Best ${h}-Hole <b>${v}</b>${tpm(d)}</span>`).join('');
- const big=sc.length?sc[0][1]:p.nAC?p.nAC+'×':p.state?p.state+'×':'POY',sub=sc.length?`Best ${sc[0][0]}-Hole Score`:p.nAC?'All-Conference':p.state?'State Qualifier':'DVC Player of the Year';
- return `<section class="rhero" id="meet"><div class="wrap"><div><p class="rk1">Meet a Redhawk Golfer</p><h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p>Varsity ${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</p><p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a><button type="button" onclick="document.getElementById('meet').outerHTML=meetCard()">Meet Another ↻</button></div></div><div class="mstats">${hof?`<div class="hbigm">${hofMedal}</div>`:''}${sc.length?sc.map(([h,v,d])=>`<div><div class="rval">${v}<em class="${d<0?'under':''}">${d==null?'':tp(d)}</em></div><p>Best ${h}-Hole Score</p></div>`).join(''):`<div><div class="rval">${big}</div><p>${sub}</p></div>`}</div></div></section>`}
+ const big=sc.length?sc[0][1]:p.nAC?p.nAC+'×':p.state?p.state+'×':p.poy?'POY':'',sub=sc.length?`Best ${sc[0][0]}-Hole Score`:p.nAC?'All-Conference':p.state?'State Qualifier':p.poy?'DVC Player of the Year':'';
+ return `<section class="rhero" id="meet"><div class="wrap"><div><p class="rk1">Meet a Redhawk Golfer</p><h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p>Varsity ${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</p><p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a><button type="button" onclick="document.getElementById('meet').outerHTML=meetCard()">Meet Another ↻</button></div></div><div class="mstats">${hof?`<div class="hbigm">${hofMedal}</div>`:''}${sc.length?sc.map(([h,v,d])=>`<div><div class="rval">${v}<em class="${d<0?'under':''}">${d==null?'':tp(d)}</em></div><p>Best ${h}-Hole Score</p></div>`).join(''):big?`<div><div class="rval">${big}</div><p>${sub}</p></div>`:''}</div></div></section>`}
 let pltr='A';
 function players(){
   const ltr=p=>last(p.name)[0].toUpperCase(),LT=[...new Set(P.map(ltr))].sort();
