@@ -540,6 +540,12 @@ body #meet .atitle,body #arch .atitle{font-size:28px!important}#meet .aghost,#ar
 /* From the Archive: a golfer's own moment shows his headshot */
 .aprint.one .aphoto{text-decoration:none;cursor:pointer;padding:10px 10px 0}.aprint.one .aphoto img,.aprint.one .aphoto>svg{display:block;width:200px;height:250px;max-width:none;object-fit:cover}.aprint.one .aphoto i{max-width:200px}.ahof{position:absolute;right:-34px;bottom:34px;width:84px;height:84px;pointer-events:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.4))}.ahof svg{width:100%;height:100%;display:block}.aprint.one .abadge{left:-40px}
 @media(min-width:801px){#arch .aprint.one{margin-right:76px;margin-left:56px}#arch .aprint.one .aphoto img,#arch .aprint.one .aphoto>svg{width:148px;height:185px;max-height:none}#arch .aprint.one .aphoto i{max-width:148px}#arch .aprint.one .abadge{left:-36px}#arch .ahof{width:72px;height:72px;right:-36px;bottom:30px}}
+
+/* size clean-up: matching section headings on laptops, no tiny labels */
+@media(min-width:801px){body #meet .atitle,body #arch .atitle{font-size:var(--f-sec)!important}body #arch .abody h2{font-size:var(--f-sub)!important}body .mss .mside h2{font-size:40px!important}}
+body .tag,body .pc .tag,body .xh,body .hofc,body .ssn,body .sc b .ssn,body .hsw .hsb p,body .brand small{font-size:14px!important}body .hofc{letter-spacing:.04em}
+body .slat.hd>*,body .t th,body .sbody .t th{font-size:14px}
+@media(max-width:800px){body .slat.hd>*,body .t th,body .sbody .t th{font-size:12px}}
 </style>
 
 <script>
@@ -557,15 +563,15 @@ let D=null,P=[],bySlug={};
 const state={lv:0,cat:'r18',yr:'all',q:'',dec:'all',hon:'all'};
 
 /* ---------- static program facts (History & Records file, Program Records tab, through 2026) ---------- */
-const PROG={figs:[['565-253-10','Varsity Dual Record','68.8% All-Time'],['18','Conference Titles','10 DVC Championships'],['10','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['13','Team State Trips','Best: 3rd in Fall 1974','Most Recent: 11th in 2017'],['25','State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','Plus 17 Honorable Mentions','5 DVC Players of the Year']],
+const PROG={figs:[['565–253–10','Varsity Dual Record','68.8% All-Time'],['18','Conference Titles','10 DVC Championships'],['10','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['13','Team State Trips','Best: 3rd in Fall 1974','Most Recent: 11th in 2017'],['25','State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','Plus 17 Honorable Mentions','5 DVC Players of the Year']],
 state:[[1968,'11th','665'],[1969,'14th','654'],[1970,'10th','639'],[1972,'6th','618'],[1973,'14th','645'],[1974,'12th','641','Spring'],[1974,'3rd','619','Fall'],[1986,'5th','666'],[1988,'5th','645'],[1989,'14th','672'],[1990,'6th','654'],[2002,'5th','658'],[2017,'11th','643']],
 med:[['Steve Schultz',['Regional','Sectional'],'1973',[]],['Andy Hill',['Regional'],'1991',[[76,4]]],['Josh Kneifel',['Regional'],'1993',[[77,5]]],['Curtis Malm',['Regional','Sectional'],'1995',[[72,0],[72,0]]],['Mike Baldwin',['Regional'],'1999',[[74,2]]],['Ryan Julius',['Sectional'],'2002',[[73,1]]],['David Thonn',['Regional'],'2004',[[72,0]]],['John Doyle',['Regional'],'2010',[[69,-3]]],['Graeme Cavanagh',['Regional'],'2025 & 2026',[[68,-4],[70,-2]]]],
 top10:[['Robb Rugg','5th',1974,[[69,-4],[78,6]]],['Scott Persin','5th',1992,[[75,4],[78,7]]],['Curtis Malm','6th',1995,[[74,2],[85,13]]],['Mike Baldwin','2nd',1999,[[77,5],[74,2]]],['Peter Mandich','5th',2012,[[74,2]]]],
-coaches:[['Donald Miller','1956–1961','18-20 Dual Record (4 of 6 Seasons on File)',[['Conference Titles','1960, 1961'],['Individual State Qualifier','1 (1958)']]],
-['Cal Grosshuesch','1962–1982','253-104-6 Dual Record',[['Conference Titles','1962, 1963, 1971, 1972, 1973, 1974'],['Regional Titles','1968, 1969, 1970, 1973, Spring 1974, Fall 1974'],['Sectional Title','1974'],['State Teams','1968, 1969, 1970, 1972, 1973, Spring 1974, Fall 1974 · Best: 3rd in Fall 1974'],['State Team Golfers','8 on File (Most Lineups Missing)'],['Individual State Qualifiers','2']]],
-['Jim Caudill','1983–1993','115-31-2 Dual Record',[['Conference Titles','1984, 1985, 1986, 1987, 1988, 1992'],['Regional Title','1986'],['State Teams','1986, 1988, 1989, 1990 · Best: 5th in 1986 & 1988'],['State Team Golfers','23'],['Individual State Qualifiers','5']]],
-['Bob Sterr','1994–2004','81-35-2 Dual Record',[['Conference Titles','1999, 2004'],['Regional Titles','1995, 1999'],['Sectional Title','2002'],['State Team','2002 · 5th'],['State Team Golfers','6'],['Individual State Qualifiers','7']]],
-['Barry Baldwin','2005–2026','98-63 Dual Record',[['Conference Titles','2022, 2023'],['Regional Title','2020'],['State Team','2017 · 11th'],['State Team Golfers','6'],['Individual State Qualifiers','10']]],
+coaches:[['Donald Miller','1956–1961','18–20 Dual Record (4 of 6 Seasons on File)',[['Conference Titles','1960, 1961'],['Individual State Qualifier','1 (1958)']]],
+['Cal Grosshuesch','1962–1982','253–104–6 Dual Record',[['Conference Titles','1962, 1963, 1971, 1972, 1973, 1974'],['Regional Titles','1968, 1969, 1970, 1973, Spring 1974, Fall 1974'],['Sectional Title','1974'],['State Teams','1968, 1969, 1970, 1972, 1973, Spring 1974, Fall 1974 · Best: 3rd in Fall 1974'],['State Team Golfers','8 on File (Most Lineups Missing)'],['Individual State Qualifiers','2']]],
+['Jim Caudill','1983–1993','115–31–2 Dual Record',[['Conference Titles','1984, 1985, 1986, 1987, 1988, 1992'],['Regional Title','1986'],['State Teams','1986, 1988, 1989, 1990 · Best: 5th in 1986 & 1988'],['State Team Golfers','23'],['Individual State Qualifiers','5']]],
+['Bob Sterr','1994–2004','81–35–2 Dual Record',[['Conference Titles','1999, 2004'],['Regional Titles','1995, 1999'],['Sectional Title','2002'],['State Team','2002 · 5th'],['State Team Golfers','6'],['Individual State Qualifiers','7']]],
+['Barry Baldwin','2005–2026','98–63 Dual Record',[['Conference Titles','2022, 2023'],['Regional Title','2020'],['State Team','2017 · 11th'],['State Team Golfers','6'],['Individual State Qualifiers','10']]],
 ['Brad Neubauer','2027–','Current Head Coach',[]]]};
 
 /* ---------- derived data ---------- */
@@ -1078,7 +1084,7 @@ function route(){
 
 let ARCH=null,archLast=-1;
 function archMoments(){
-  const M=[],pn=n=>{const p=P.find(x=>x.name===n);return p?plink(p):esc(n)},sc=a=>a.map(([v,d])=>`${v} (${d===0?'E':d>0?'+'+d:d})`).join(' and '),
+  const M=[],pn=n=>{const p=P.find(x=>x.name===n);return p?plink(p):esc(n)},sc=a=>a.map(([v,d])=>`${v} (${d===0?'E':d>0?'+'+d:String(d).replace('-','−')})`).join(' and '),
     tp=d=>d===0?'E':d>0?'+'+d:String(d).replace('-','−'),ln=(l,[v,d])=>`<span>${l} <b>${v}</b> (${tp(d)})</span>`;
   for(const [y,pl,t,ssn] of PROG.state){const best=pl==='3rd';M.push({y,ssn:ssn||'',h:best?'Third in the State':`${pl} Place at State`,b:best?`The Redhawks placed 3rd as a team at the IHSA State Tournament, still the best team finish in program history. They also won the Sectional title that year, the first in program history.`:`The Redhawks qualified for the IHSA State Tournament as a team and finished ${pl}${ssn?` in the ${ssn.toLowerCase()} season`:''} with a team total of ${t}.`,big:pl,sub:'IHSA State Tournament · Team',lines:`<span>Team Total <b>${t}</b></span>`})}
   M.push({y:2002,h:'Sectional Champions',b:'The Redhawks won the IHSA Sectional title, the second in program history, then placed 5th as a team at State.',big:'1st',sub:'IHSA Sectional · Team',lines:'<span>Then <b>5th</b> at State</span>'});
