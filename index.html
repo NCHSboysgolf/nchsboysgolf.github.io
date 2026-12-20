@@ -341,6 +341,7 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 
 /* team photos */
 .phr{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.ynav{display:flex;justify-content:space-between;align-self:stretch;min-width:170px}.ynav .back{padding:0 4px}.ynav .nx{margin-left:auto}@media(max-width:600px){.ynav{min-width:140px}}
 .ph.sp{padding-top:clamp(16px,2vw,24px);padding-bottom:clamp(16px,2vw,24px)}.ph.sp .wrap{align-items:center}.ph.sp h1{font-size:clamp(36px,5vw,52px)}.ph.sp p{margin-top:4px}
 .tthumb{display:block;background:#fff;padding:5px 5px 4px;border-radius:3px;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:rotate(2deg);transition:transform .15s;cursor:zoom-in;border:0;font:inherit}
 .tthumb:hover,.tthumb:focus-visible{transform:rotate(0) translateY(-3px) scale(1.04);box-shadow:0 12px 28px rgba(0,0,0,.6)}
@@ -724,7 +725,7 @@ function season(y){
     main=body(s.ts,golf.map(p=>({p,s:p.seasons.find(x=>x.yr===y)})),{mid:awH(),last:1});
   }
   app.innerHTML=`<section class="ph band sp"><div class="wrap"><div><a class="back" href="#seasons">← All Seasons</a><h1>${y} Season</h1><p>Head Coach ${esc(s.coach)}</p><div class="tags" style="margin-top:10px">${s.tags.map(t=>`<span class="tag gold">${esc(t)}</span>`).join('')}</div>${media}</div>
- <div style="display:flex;gap:8px" class="hide-s">${y>1956?`<a class="back" href="#s-${y-1}">← ${y-1}</a>`:''}${y<2026?`<a class="back" href="#s-${y+1}">${y+1} →</a>`:''}</div></div></section>
+ <div class="ynav">${y>1956?`<a class="back" href="#s-${y-1}">← ${y-1}</a>`:''}${y<2026?`<a class="back nx" href="#s-${y+1}">${y+1} →</a>`:''}</div></div></section>
 <section class="band"><div class="wrap">
  ${main}
 </div></section>`+footer();
