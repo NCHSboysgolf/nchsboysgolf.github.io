@@ -434,6 +434,37 @@ a.sc{display:block;text-decoration:none;color:inherit;transition:transform .15s,
 @media(max-width:800px){.rhero.arc a.abtn{order:9;background:#0d0d0d;color:#fff;padding:15px 20px;font-size:18px}.hsheet{padding:10px}.hsheet>div{grid-template-columns:repeat(2,minmax(0,1fr))}.hsheet>div>div:last-child:nth-child(odd){grid-column:1/-1}.hsheet strong{font-size:18px}.hsheet small{font-size:14px}.rhero .hsheet em{display:block;font-size:17px;margin:4px 0 0}.hsheet b{text-align:center}.hsheet b{font-size:42px}.hfigs{gap:26px 14px}.hfigs b{font-size:46px}.hfigs span{font-size:15px}.hg .aprint{margin-bottom:22px}}
 @media(min-width:801px){.rhero.arc.hg{padding-top:22px;padding-bottom:26px}.rhero.arc.hg .wrap{grid-template-columns:minmax(0,1fr) auto;gap:16px 56px}.hg .ahead{padding-bottom:10px}.rhero.hg .atitle,.rhero.hb .atitle{font-size:clamp(28px,3.2vw,40px)}.hg .ahead .abtn,.hb .ahead .abtn{padding:9px 16px}.hg .hfigs{gap:18px 24px}.hg .hfigs b{font-size:clamp(38px,4vw,52px)}.hg .hfigs span{font-size:16px;margin-top:2px}.hg .aprint{margin:10px 14px 8px 0}.hg .aprint .aphoto{padding:8px 8px 0}.hg .aprint .aphoto img{max-height:200px}.hg .aprint .aphoto i{font-size:14px;padding:5px 0 6px}.hg .aghost{font-size:clamp(160px,24vw,320px)}}
 @media(min-width:801px){.rhero.arc.hb{padding-bottom:36px}.rhero.arc.hb .wrap{gap:18px}.hb .ahead{padding-bottom:10px}.hb .hsheet{padding:12px;margin-top:0}.hb .hsheet>div>div{padding-bottom:12px}.hb .hsheet small{min-height:34px;font-size:15px}.hb .hsheet b{font-size:clamp(34px,3.2vw,42px);margin:10px auto 2px}.rhero.hb .hsheet em{font-size:16px;vertical-align:.4em}.hb .hsheet strong{font-size:18px}.hb .hsheet span{font-size:14px;line-height:1.35}}
+/* ---------- TYPE SCALE: every heading, number and label on the site uses one of these ---------- */
+:root{--f-hero:120px;--f-subj:64px;--f-page:48px;--f-sec:34px;--f-sub:28px;--f-item:24px;--f-stat:44px;--f-num:20px;--f-intro:18px;--f-label:16px;--f-det:15px;--hd:Oswald,"Arial Narrow",sans-serif}
+@media(max-width:800px){:root{--f-hero:84px;--f-subj:46px;--f-page:36px;--f-sec:28px;--f-sub:24px;--f-item:22px;--f-stat:36px;--f-intro:17px}}
+/* page titles */
+body .rbar h1,body .rbar.hm h1,body h2.s74{font:600 var(--f-page)/1.1 var(--hd)!important;letter-spacing:-.01em;text-transform:none}
+body .rbar h1{text-wrap:balance}
+/* the subject of a page or feature: a golfer, a season */
+body .sinfo h1,body .rhero h1,body .rhero.arc .ary,body .rhero.arc .mname2,body .mss .mside h2{font:600 var(--f-subj)/1.02 var(--hd)!important;letter-spacing:-.01em;text-transform:none}
+/* section headings */
+body .rhero .atitle,body .band h2:not(.s74),body .rlow h2,body .rprog h2,body .scols h2{font:600 var(--f-sec)/1.15 var(--hd)!important;letter-spacing:.01em;text-transform:uppercase}
+body .mss .mside h2{text-transform:none!important;letter-spacing:-.01em!important;font-size:var(--f-subj)!important;line-height:1.02!important}
+/* sub-headings */
+body .rhero:not(.arc):not(.mss) h2,body .rhero.arc .abody h2:not(.mname2){font:600 var(--f-sub)/1.2 var(--hd)!important;letter-spacing:0;text-transform:none}
+body h3,body .salso,body .coaches.open .coach>b,body .scs.open .sc>b,body .stx b,body .ngrid b,body .ynav .yr span{font:600 var(--f-item)/1.2 var(--hd)!important;letter-spacing:0;text-transform:none}
+/* numbers */
+body .rhero .rval{font:600 var(--f-hero)/1 var(--hd)!important}body .rhero .rval em{font-size:.32em!important}
+body .hfigs b,body .hsheet b,body .stats.open b,body .sst b,body .pst b,body .mcard b{font:600 var(--f-stat)/1.1 var(--hd)!important}
+body .abadge b{font-weight:600}
+body .rnext .rv,body .rprog .rv{font:600 var(--f-item)/1.2 var(--hd)!important}body .rv em{font-size:15px!important}
+body .rnext .rn,body .rprog .ryr,body .ltrs button,body .hyears dt a,body .shon dt a{font:600 var(--f-num)/1.2 var(--hd)!important}
+/* labels and details */
+body .rbar p:not(.hsmall),body .rhero .mtx,body .rhero p.rcat,body .mside>p,body .rhero.arc .arl,body .rhero.arc .myrs{font-size:var(--f-intro)!important}
+body .rk1{font-size:var(--f-intro)!important;font-weight:700}
+body .rnext .rw b,body .rnext .rw a,body .hsheet strong,body .hsheet strong a,body .vlist b,body .plist b{font-size:18px!important;font-weight:700!important;line-height:1.3}
+body .hfigs span,body .stats.open span,body .sst span,body .pst span,body .scs.open .sc>span,body .coaches.open .coach>span{font-size:var(--f-label)!important;font-weight:600!important;line-height:1.35}
+body .hsheet small,body .mcard small{font-size:var(--f-det)!important;font-weight:700!important}
+body .stats.open em,body .rnext small,body .hsheet span,body .mcard em,body .stx span,body .stx strong,body .sc small,body .vlist small,body .ngrid small,body .plist small,body .pst em,body .rsm,body .hhm,body .aphoto i{font-size:var(--f-det)!important}
+body .hsheet b em,body .rhero .hsheet em{font:700 16px/1 "Source Sans 3",sans-serif!important}
+body .sub,body .band p{font-size:var(--f-label)}body table.t th{font-size:14px}
+@media(max-width:800px){body .mcard .lg.lg{font-size:30px!important}body .rnext .rw b,body .rnext .rw a,body .hsheet strong,body .hsheet strong a{font-size:17px!important}}
+@media(max-width:350px){body .mcard b,body .hsheet b{font-size:32px!important}body .mcard .lg.lg{font-size:24px!important}}
 </style>
 
 <script>
@@ -989,8 +1020,8 @@ function archMoments(){
   M.push({y:1974,ssn:'Fall',h:'Golf Moves to the Fall',b:'The IHSA moved boys golf from spring to fall, so the Redhawks played two full seasons in 1974. They qualified for State in both and placed 3rd in the fall, still the program’s best finish.',big:'2',sub:'Seasons in One Year',lines:'<span>Spring <b>12th</b> at State</span><span>Fall <b>3rd</b> at State</span>'});
   return M;
 }
-/* phones: size the "From the Archive" title to fill one line */
-function fitArch(){document.querySelectorAll('.atitle').forEach(t=>{t.style.fontSize='';if(innerWidth>800)return;t.style.fontSize='40px';const r=document.createRange();r.selectNodeContents(t);const w=r.getBoundingClientRect().width;if(w)t.style.fontSize=Math.min(84,Math.floor(40*t.clientWidth/w*10)/10-.3)+'px'})}
+/* phones: keep these headings on one line */
+function fitArch(){document.querySelectorAll('.atitle').forEach(t=>{t.style.removeProperty('font-size');if(innerWidth>800)return;const r=document.createRange();r.selectNodeContents(t);const w=r.getBoundingClientRect().width,f=parseFloat(getComputedStyle(t).fontSize);if(w>t.clientWidth)t.style.setProperty('font-size',Math.floor(f*t.clientWidth/w*10)/10-.3+'px','important')})}
 addEventListener('resize',fitArch);
 function renderArch(el){if(!ARCH)ARCH=archMoments();let i;do{i=Math.floor(Math.random()*ARCH.length)}while(ARCH.length>1&&i===archLast);archLast=i;const m=ARCH[i];const cl=(D.CL||[]).find(c=>c[0]===m.y);
   const yl=m.yl||((m.ssn?m.ssn+' ':'')+m.y),hof=m.hof||(m.n&&HOF[m.n]),pg=m.coach?'<a href="#honors-hof">See the Hall of Fame →</a>':m.n?`<a href="#p-${slug(m.n)}">${esc(m.n)}’s Player Page →</a>`:`<a href="#s-${m.y}">See the ${m.y} Season →</a>`;
