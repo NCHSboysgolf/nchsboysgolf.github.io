@@ -771,7 +771,7 @@ function players(){
 
 function honors(a){const h=[],med=a.med||'';if(a.dvc)h.push(a.dvc==='1st'?'DVC Tournament Champion':'DVC Tournament '+a.dvc);if(a.ac)h.push(a.ac.replace('All Conference','All-Conference'));if(a.poy==='Y')h.push('DVC Player of the Year');
   const post=(lab,fin)=>{if(/Regional/.test(lab)&&/Regional/.test(med)||/Sectional/.test(lab)&&/Sectional/.test(med)||fin==='1st')h.push(lab+' Champion');else if(fin)h.push(lab+' '+fin)};
-  post('Regional',a.reg);post('Sectional',a.sec);if(a.st){const q=a.st==='Qualified'?'':` (${a.st})`;h.push((a.yr&&TEAMST.has(+a.yr)?'State Team':'State Qualifier')+q)}if(a.rw==='Y')h.push('Red & White Award');if(a.mvp==='Y')h.push('Team MVP');return h}
+  post('Regional',a.reg);post('Sectional',a.sec);if(a.st){const q=/^(Qualified|–)$/.test(a.st)?'':` (${a.st})`;h.push((a.yr&&TEAMST.has(+a.yr)?'State Team':'State Qualifier')+q)}if(a.rw==='Y')h.push('Red & White Award');if(a.mvp==='Y')h.push('Team MVP');return h}
 let ro=null;
 function player(p){
   if(!p){app.innerHTML=`<section class="band"><div class="wrap"><h1>Golfer not found</h1><p><a href="#players">Back to all players</a></p></div></section>`;return}
