@@ -867,30 +867,57 @@ function careerShort(p){
   const out=[`${p.name.split(' ')[0]} played varsity golf ${span}${T.length?`, ${n===1?'a season':'a stretch'} when the Redhawks ${andL(T).replace(/ and won (a|an|two|three|four|five) /,' and $1 ')}`:''}.`];
   /* his biggest accomplishment */
   const by={};for(const w of p.aw)for(const h of honors(w))(by[h.replace(/\s*\(.*\)/,'')]=by[h.replace(/\s*\(.*\)/,'')]||[]).push([w.yr,(h.match(/\((.+)\)/)||[])[1]]);
-  const B=[],hof=HOF[p.name];
-  if(hof)B.push(`was inducted into the Naperville Central Athletic Hall of Fame in ${hof.y}`);
-  if(by['DVC Player of the Year'])B.push(`was named DVC Player of the Year in ${andL(by['DVC Player of the Year'].map(x=>String(x[0])))}`);
-  const sq=by['State Qualifier'];
-  if(sq&&B.length<2){const f=sq.filter(x=>x[1]&&/^T?-?\d/.test(x[1])).sort((a,b)=>parseInt(a[1].replace('T-',''))-parseInt(b[1].replace('T-','')))[0];
-    B.push(f&&parseInt(f[1].replace('T-',''))<=10?`finished ${f[1]} at State as an Individual State Qualifier in ${f[0]}`:`was an Individual State Qualifier${sq.length>1?` ${sq.length===2?'twice':nw(sq.length)+' times'}`:''} in ${andL(sq.map(x=>x[0]).sort((a,b)=>a-b).map(String))}`)}
+  const hof=HOF[p.name],yrsL=ys=>{ys=[...new Set(ys.map(Number))].sort((a,b)=>a-b);return ys.length>2&&ys.every((y,i)=>!i||y===ys[i-1]+1)?`${ys[0]}–${ys[ys.length-1]}`:andL(ys.map(String))};
+  const times=k=>k===2?'twice':nw(k)+' times',fin=x=>parseInt(String(x).replace('T-','')),lab={c18:'career 18-hole average',c9:'career 9-hole average',s18:'18-hole season average',s9:'9-hole season average',r18:'18-hole round',r9:'9-hole round'};
+  const sq=by['State Qualifier']||[],sqF=sq.filter(x=>x[1]&&/^T?-?\d/.test(x[1])).sort((a,b)=>fin(a[1])-fin(b[1]))[0],sqY=andL(sq.map(x=>x[0]).sort((a,b)=>a-b).map(String));
+  const ac=by['All-Conference']||[],mv=by['Team MVP'],rw=by['Red & White Award'],poy=by['DVC Player of the Year'];
   const ti=['DVC Tournament','District','Regional','Sectional'].filter(k=>by[k+' Champion']);
-  if(ti.length&&B.length<2)B.push((ti.length>1||by[ti[0]+' Champion'].length>1?`won individual ${andL(ti)} titles`:`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`));
-  const ac=by['All-Conference'];if(ac&&B.length<2)B.push(ac.length>1?`earned All-Conference honors ${ac.length===2?'twice':nw(ac.length)+' times'}`:`earned All-Conference honors in ${ac[0][0]}`);
-  const mv=by['Team MVP'];if(mv&&B.length<1)B.push(`was named Team MVP in ${andL(mv.map(x=>String(x[0])))}`);
-  const rw=by['Red & White Award'];if(rw)B.push(`received the Red & White Award in ${Math.max(...rw.map(x=>+x[0]))}`);
-  if(B.length)out.push(`He ${andL(B)}.`);
+  const ranks=[];if(stats)for(const c of ['c18','s18','r18','c9','s9','r9']){const r=rkThenNow(p,c);if(r&&r.now.n<=25)ranks.push({...r,c,sc:Math.min(r.now.n,r.Y<2026?r.then.n:99)*10+(c[0]==='c'?0:c[0]==='s'?1:2)})}
+  ranks.sort((a,b)=>a.sc-b.sc);
+  const star=!!hof||!!poy||sq.length>=2||(sqF&&fin(sqF[1])<=10)||ac.length>=3||ranks.some(r=>r.now.n<=10&&r.c[0]!=='r')||ranks.some(r=>r.now.n<=3);
+  const B=[],said=new Set();
+  if(hof)B.push(`was inducted into the Naperville Central Athletic Hall of Fame in ${hof.y}`);
+  if(poy)B.push(poy.length>1?`was named DVC Player of the Year ${times(poy.length)} (${yrsL(poy.map(x=>x[0]))})`:`was named DVC Player of the Year in ${poy[0][0]}`);
+  if(sq.length&&(star||B.length<2)){
+    if(star&&sq.length>1){B.push(`was an Individual State Qualifier ${times(sq.length)} (${sqY})`);if(sqF&&fin(sqF[1])<=10)B.push(`finished ${sqF[1]} at State in ${sqF[0]}`)}
+    if(sqF&&fin(sqF[1])<=10)said.add('st'+sqF[0]);
+    if(!(star&&sq.length>1))B.push(sqF&&fin(sqF[1])<=10?`finished ${sqF[1]} at State as an Individual State Qualifier in ${sqF[0]}`:`was an Individual State Qualifier${sq.length>1?' '+times(sq.length):''} in ${sqY}`)}
+  if(ti.length&&(star||B.length<2)){
+    if(star){const tp=[],one={};for(const k of ti){const ys=by[k+' Champion'].map(x=>+x[0]);if(ys.length>1)tp.push(`the ${k} ${times(ys.length)} (${yrsL(ys)})`);else(one[ys[0]]=one[ys[0]]||[]).push(k)}
+      for(const y of Object.keys(one).sort()){one[y].forEach(k=>said.add(k+y));tp.push(`the ${y} ${andL(one[y])}`)};B.push(tp.length===1?`won ${tp[0]} individually`:`won ${tp[0]}, plus ${andL(tp.slice(1))}`)}
+    else B.push(ti.length>1||by[ti[0]+' Champion'].length>1?`won individual ${andL(ti)} titles`:`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`)}
+  if(ac.length&&(star||B.length<2))B.push(ac.length>1?`earned All-Conference honors ${times(ac.length)}`:`earned All-Conference honors in ${ac[0][0]}`);
+  if(mv&&(star||B.length<1))B.push(mv.length>1?`was named Team MVP ${times(mv.length)} (${yrsL(mv.map(x=>x[0]))})`:`was named Team MVP in ${mv[0][0]}`);
+  if(rw)B.push(`received the Red & White Award in ${Math.max(...rw.map(x=>+x[0]))}`);
+  const jn=L=>L.length>1&&L.some(x=>/ and |, plus /.test(x))?L.slice(0,-1).join(', ')+', and '+L[L.length-1]:andL(L);
+  if(B.length<=3){if(B.length)out.push(`He ${jn(B)}.`)}
+  else{const k=Math.ceil(B.length/2);out.push(`He ${jn(B.slice(0,k))}.`);out.push(`He also ${jn(B.slice(k))}.`)}
+  /* best season (fuller summaries only) */
+  const used=new Set();
+  if(star&&stats&&yrs.length>1){
+    const mx=Math.max(...p.seasons.map(z=>z.rd||0)),okY=x=>{const z=p.seasons.find(z=>z.yr===+String(x.yr).slice(-4));return z&&z.rd>=mx/2};
+    let S=list('s18',0,'all').filter(x=>x.p===p&&okY(x)).sort((a,b)=>a.key-b.key)[0],hz='18';if(!S){S=list('s9',0,'all').filter(x=>x.p===p&&okY(x)).sort((a,b)=>a.key-b.key)[0];hz='9'}
+    if(S){const yr=+String(S.yr).slice(-4),h=p.aw.filter(w=>+w.yr===yr).flatMap(honors),W=[];
+      const hl=['DVC Tournament','District','Regional','Sectional'].filter(k=>h.includes(k+' Champion')),hlAll=hl.length;const hn=hl.filter(k=>!said.has(k+yr));
+      if(hn.length)W.push(hn.length===1?`won the ${hn[0]}`:`won the ${andL(hn)} titles`);
+      const sf=h.map(x=>(x.match(/^State (?:Qualifier|Team) \((.+)\)$/)||[])[1]).find(x=>x&&/^T?-?\d/.test(x));if(sf&&!said.has('st'+yr))W.push(`finished ${sf} at State`);
+      const r2c=ranks.find(r=>r!==ranks[0]&&r.c[0]!==ranks[0].c[0]&&r.now.n<=10),isRank=[ranks[0],r2c].some(r=>r&&r.c[0]==='s'&&+String(r.mine.yr).slice(-4)===yr);
+      const av=isRank?'':`averaged ${S.val} for ${hz} holes`;
+      const parts=[av,...W].filter(Boolean);
+      if(parts.length)out.push(`His best season was ${yr}, when he ${andL(parts)}.`)}}
   /* his best ranking, then or now */
-  if(stats){const lab={c18:'career 18-hole average',c9:'career 9-hole average',s18:'18-hole season average',s9:'9-hole season average',r18:'18-hole round',r9:'9-hole round'};let best=null;
-    for(const c of ['c18','s18','r18','c9','s9','r9']){const r=rkThenNow(p,c);if(!r||r.now.n>25)continue;const sc=Math.min(r.now.n,r.Y<2026?r.then.n:99)*10+(c[0]==='c'?0:c[0]==='s'?1:2);if(!best||sc<best.sc)best={...r,c,sc}}
-    if(best){const {c,mine,now,then,Y}=best,what=c[0]==='c'?`his ${lab[c]} (${mine.val})`:c[0]==='s'?`his ${mine.yr} ${lab[c]} (${mine.val})`:`his ${mine.val} in ${mine.yr}`,What=what[0].toUpperCase()+what.slice(1);
-      if(Y<2026&&then.n<now.n)out.push(`When he finished in ${Y}, ${what} ${then.n===1?(then.tie?'was tied for the best':'was the best'):'ranked '+rkS(then)} on record${c[0]==='r'?` for ${c.slice(1)} holes`:''}. It still ranks ${rkS(now)} all-time.`);
-      else if(now.n<=10)out.push(`${What} ${now.n===1?(now.tie?'is tied for the best':'is the best'):'ranks '+rkS(now)} in program history${c[0]==='r'?` for ${c.slice(1)} holes`:''}.`)}}
+  if(ranks.length){const best=ranks[0];{const {c,mine,now,then,Y}=best,what=c[0]==='c'?`his ${lab[c]} (${mine.val})`:c[0]==='s'?`his ${mine.yr} ${lab[c]} (${mine.val})`:`his ${mine.val} in ${mine.yr}`,What=what[0].toUpperCase()+what.slice(1);
+      if(Y<2026&&then.n<now.n){out.push(`When he finished in ${Y}, ${what} ${then.n===1?(then.tie?'was tied for the best':'was the best'):'ranked '+rkS(then)} on record${c[0]==='r'?` for ${c.slice(1)} holes`:''}. It still ranks ${rkS(now)} all-time.`);used.add(c[0])}
+      else if(now.n<=10){out.push(`${What} ${now.n===1?(now.tie?'is tied for the best':'is the best'):'ranks '+rkS(now)} in program history${c[0]==='r'?` for ${c.slice(1)} holes`:''}.`);used.add(c[0])}}
+    if(star&&used.size){const r2=ranks.find(r=>!used.has(r.c[0])&&r.now.n<=10);if(r2){const {c,mine,now}=r2;
+      const rr=now.n===1?(now.tie?'is also tied for the best in program history':'is also the best in program history'):`also ranks ${rkS(now)} all-time`;
+      out.push(c[0]==='c'?`His ${lab[c]} (${mine.val}) ${rr}.`:c[0]==='s'?`His ${mine.yr} ${lab[c]} (${mine.val}) ${rr}.`:`His ${mine.val} in ${mine.yr} ${rr}${now.n===1?' for':' among'} ${c.slice(1)}-hole rounds.`)}}}
   if(GNOTE[p.name])out.push(GNOTE[p.name]);
   return out.join(' ');
 }
 
 /* personal notes added to a golfer's summary (from Hall of Fame write-ups and other sources) */
-const GNOTE={'Curtis Malm':'He won the DVC Tournament all four years, and his 1995 title, won with a birdie on the first playoff hole, made him the DuPage Valley Conference’s first four-time individual champion.','Robb Rugg':'He was also the Redhawks’ starting varsity quarterback as a sophomore and junior, while golf was still a spring sport. When boys golf moved to the fall in 1974, he chose golf over football for his senior season, finishing 5th individually as the Redhawks placed 3rd at State, still the program’s best finish. His 69 on the first day of State that fall is still the lowest State round by a Redhawk.'};
+const GNOTE={'Curtis Malm':'His 1995 DVC title, won with a birdie on the first playoff hole, made him the DuPage Valley Conference’s first four-time individual champion.','Robb Rugg':'He was also the Redhawks’ starting varsity quarterback as a sophomore and junior, while golf was still a spring sport. When boys golf moved to the fall in 1974, he chose golf over football for his senior season, and the Redhawks placed 3rd at State, still the program’s best finish. His 69 at State that fall is still the lowest State round by a Redhawk.'};
 
 function player(p){
   if(!p){app.innerHTML=`<section class="band"><div class="wrap"><h1>Golfer not found</h1><p><a href="#players">Back to all players</a></p></div></section>`;return}
