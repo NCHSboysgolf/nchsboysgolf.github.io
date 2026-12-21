@@ -577,6 +577,7 @@ body .coaches .coach>.hofc{font-size:12px!important;letter-spacing:.02em;padding
 .mss.cz .mph{width:120px;flex:none;margin:0}.mss.cz .mside h2,.mss.cz .mside p{margin:0}.mss.cz .mtog{margin:0 0 0 auto}
 .mtog{margin-top:10px;padding:9px 16px;border:0;border-radius:6px;background:#111;color:#fff;font:700 14px/1 inherit;cursor:pointer}
 @media(max-width:800px){.mss.cz .mph{width:72px}.mss.cz .mside{gap:4px 12px}.ngrid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}.ngrid a>:not(b):not(small){display:none!important}.ngrid a{padding:10px!important;background:#1d1d1d;border-radius:6px;display:block}}
+.s74sum{margin:26px 0 4px;max-width:48em}.s74sum h3{font:700 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;opacity:.75}.s74sum p{font-size:17px;line-height:1.6;margin:0}
 </style>
 
 <script>
@@ -1083,6 +1084,8 @@ function seasonStory(y,s,golf,A){
   return out.length>1||s.rec?out.join(' '):'';
 }
 
+const SUM74={S:'The spring 1974 Redhawks went 11–3 in dual meets and finished 3rd in the conference in Coach Grosshuesch’s 13th season. In the postseason, they won the District, finished 3rd at the Sectional and placed 12th at State with a team total of 641. Robb Rugg was named Team MVP, and Jim Minta received the Red & White Award.',
+F:'Boys golf’s first fall season turned into the best in program history. The Redhawks went 28–2 in dual meets and won the conference title, then won the District with a 305 and the Sectional before placing 3rd at State with a team total of 619, still the program’s best State finish. Robb Rugg finished 5th individually at State, opening with a 69. Terry Flynn led the team with a 74.00 18-hole scoring average, and his 68 was the team’s low round of the season. Flynn was named Team MVP, and Mike Heidorn received the Red & White Award.'};
 function season(y){
   if(!(y>=1956&&y<=2026)){app.innerHTML=`<section class="band"><div class="wrap"><h1>Season not found</h1><p><a href="#seasons">Back to all seasons</a></p></div></section>`;return}
   const s=seasonInfo(y);
@@ -1137,7 +1140,7 @@ function season(y){
     const hf=k=>{const h=awRows(half(k)),c=cols(honOf(h),finOf(h));return c?c+'<div class="sgap"></div>':''};
     const won=(ty,k)=>s.ts.some(t=>t[7]===ty&&half74(t[2])===k&&+t[12]===1),tg=(k,nm)=>[dvp(nm)==='1st'?'Conference Champions':'',won('Regional',k)?'District Champions':'',won('Sectional',k)?'Sectional Champions':'',st(k)!=='–'?'State '+st(k):''].filter(Boolean);
     top='<p class="snote">IHSA moved boys golf from spring to fall in 1974, so the Redhawks played two full seasons this year.</p>';
-    main=[['S','Spring','1973–74 School Year · IHSA Spring Season'],['F','Fall','1974–75 School Year · IHSA Fall Season']].map(([k,nm,sub],i)=>{const ts=s.ts.filter(t=>half74(t[2])===k),S=statsOf(ts,{fin:[[dvp(nm),'Conference Finish'],[st(k),'State Finish']]});return sect(`<div id="h74-${k}"><h2 class="s74">${nm} 1974</h2><p class="sub">${sub}</p><div class="tags">${tg(k,nm).map(t=>`<span class="tag gold">${t}</span>`).join('')}</div>${S.html}</div>${hf(k)}${cols(resultsOf(ts,S.bt,{strip:1}),rosterOf(halfRows(k)))}`,i?' alt':'')}).join('')+(half('').length?sect(honOf(awRows(half('')),'Other 1974 Honors')+'<p class="sub" style="margin-top:12px">Our records don’t say whether these belong to the spring or the fall season.</p>'):'');
+    main=[['S','Spring','1973–74 School Year · IHSA Spring Season'],['F','Fall','1974–75 School Year · IHSA Fall Season']].map(([k,nm,sub],i)=>{const ts=s.ts.filter(t=>half74(t[2])===k),S=statsOf(ts,{fin:[[dvp(nm),'Conference Finish'],[st(k),'State Finish']]});return sect(`<div id="h74-${k}"><h2 class="s74">${nm} 1974</h2><p class="sub">${sub}</p><div class="tags">${tg(k,nm).map(t=>`<span class="tag gold">${t}</span>`).join('')}</div>${S.html}<div class="s74sum"><h3>Season Summary</h3><p>${esc(SUM74[k])}</p></div></div>${hf(k)}${cols(resultsOf(ts,S.bt,{strip:1}),rosterOf(halfRows(k)))}`,i?' alt':'')}).join('')+(half('').length?sect(honOf(awRows(half('')),'Other 1974 Honors')+'<p class="sub" style="margin-top:12px">Our records don’t say whether these belong to the spring or the fall season.</p>'):'');
   }else{
     const S=statsOf(s.ts),golf=P.filter(p=>p.seasons.some(x=>x.yr===y));top=S.html;
     main=((t=>t?`<section class="band sbody pstory"><div class="wrap"><h2>Season Summary</h2><p>${esc(t)}</p></div></section>`:'')(seasonStory(y,s,golf,A)))+sect(cols([honOf(awRows(A)),finOf(awRows(A))].filter(Boolean).join('<div class="sgap"></div>'),resultsOf(s.ts,S.bt)))+sect(rosterOf(golf.map(p=>({p,s:p.seasons.find(x=>x.yr===y)}))),' alt');
