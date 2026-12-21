@@ -568,6 +568,15 @@ body .slat.hd>*,body .t th,body .sbody .t th{font-size:14px}
 body .coaches .coach>.hofc{font-size:12px!important;letter-spacing:.02em;padding-left:5px;padding-right:9px}@media(min-width:801px) and (max-width:1250px),(max-width:385px){body .coaches .coach>.hofc{font-size:11px!important;letter-spacing:0;line-height:1.3}}
 .cgl .cgh{display:inline-block;vertical-align:middle;margin:-8px 0 -3px 8px;line-height:0}.cgl .cgh svg{width:28px;height:28px;display:block}
 .pstory p{font-size:17px;line-height:1.6;margin:0;max-width:48em}.band.pstory{padding-bottom:8px}.pst em.thn{display:block;font-weight:600;opacity:.85;margin-top:1px}
+
+#coaches .coach{padding-bottom:6px}@media(max-width:800px){#coaches .coach .cph{width:84px!important;height:auto!important}#coaches .coach{padding-bottom:0}}#coaches .cmore{display:inline-block;margin-top:10px;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.hyears>[hidden]{display:none!important}
+.hmore{display:block;margin:22px auto 0;padding:12px 22px;border:0;border-radius:6px;background:#111;color:#fff;font:700 15px/1 inherit;cursor:pointer}
+.mss.cz .vlist{display:none}.mss.cz{padding-top:16px!important;padding-bottom:16px!important}
+.mss.cz .wrap{display:block}.mss.cz .mside{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;width:auto;max-width:none}
+.mss.cz .mph{width:120px;flex:none;margin:0}.mss.cz .mside h2,.mss.cz .mside p{margin:0}.mss.cz .mtog{margin:0 0 0 auto}
+.mtog{margin-top:10px;padding:9px 16px;border:0;border-radius:6px;background:#111;color:#fff;font:700 14px/1 inherit;cursor:pointer}
+@media(max-width:800px){.mss.cz .mph{width:72px}.mss.cz .mside{gap:4px 12px}.ngrid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}.ngrid a>:not(b):not(small){display:none!important}.ngrid a{padding:10px!important;background:#1d1d1d;border-radius:6px;display:block}}
 </style>
 
 <script>
@@ -714,6 +723,8 @@ function home(){
  <h2>Varsity Head Coaches</h2><p class="sub">Each varsity head coach’s tenure, dual record, conference and postseason titles, and State qualifiers. Dual records include only seasons with results on file.</p>
  <div class="coaches open">${PROG.coaches.map(c=>`<div class="coach"><a class="cpa" href="#${cSlug(c[0])}" tabindex="-1" aria-hidden="true"><img class="cph" src="assets/heads/${slug(c[0])}.jpg" alt="" loading="lazy" width="288" height="360"></a><b><a href="#${cSlug(c[0])}">${esc(c[0])}</a></b>${HOFC[c[0]]?`<em class="hofc"><span class="hofn"><img src="assets/hof-n.png" alt=""></span>NCHS Athletic Hall of Fame · ${HOFC[c[0]]}</em>`:''}<span>${esc(c[1])}</span><span>${esc(c[2])}</span>${c[3].length?`<dl>${c[3].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`).join('')}</div>
 </div></section>`+footer();heroSearch();tripPop();
+  app.querySelectorAll('#coaches .coach').forEach(c=>{const d=c.querySelector('dl'),h=c.querySelector('b a').getAttribute('href');const lk=`<a class="cmore" href="${h}">${(ln=>d?`Coach ${ln}’s Tenure`:`About Coach ${ln}`)(c.querySelector('b a').textContent.split(' ').pop())} →</a>`;if(d)d.outerHTML=lk;else c.insertAdjacentHTML('beforeend',lk)});
+  const sb=app.querySelector('#coaches .sub');if(sb)sb.textContent='Six head coaches in 71 seasons. Tap a coach for his titles, State trips and standout golfers.';
 }
 const shortYr=y=>{y=String(y);return y.includes('–')?"'"+y.slice(2,4)+"–'"+y.slice(-2):y};
 const scoreTp=([v,d])=>`${v} <span class="${d<0?'under':''}">(${d===0?'E':(d>0?'+':'−')+Math.abs(d)})</span>`;
@@ -1151,7 +1162,8 @@ function honorsPage(sub){if(sub==='st')sub='sti';if(sub&&HCAT.some(c=>c[0]===sub
     /* list in 1, 2 or 3 columns so it ends near the bottom of the left side */
     const LI=list.split('<li').length-1,nc=LI<=3?1:LI<=6||hcat==='ch'?2:3,r3=Math.ceil(LI/3),r2=Math.ceil(LI/2);
     $('#hhero').innerHTML=`<div class="wrap"><div>${typeof big==='number'?`<div class="rval">${big}</div>`:big}<h2>${esc(ttl)}</h2><p>${esc(sm)}</p></div><div><p class="rk1 hrt">${esc(rt)}</p><ol class="rnext hlist hc${nc}" style="--r3:${r3};--r2:${r2}">${list}</ol></div></div>`;
-    $('#hlow').hidden=!low;$('#hlow').innerHTML=low?`<div class="wrap">${low}</div>`:''};
+    $('#hlow').hidden=!low;$('#hlow').innerHTML=low?`<div class="wrap">${low}</div>`:'';
+    const hy=$('#hlow .hyears');if(hy&&hy.children.length>10){const n=hy.children.length;[...hy.children].slice(10).forEach(x=>x.hidden=true);hy.insertAdjacentHTML('afterend',`<button type="button" class="hmore">Show all ${n} seasons ↓</button>`);$('#hlow .hmore').onclick=e=>{[...hy.children].forEach(x=>x.hidden=false);e.target.remove()}}};
   app.querySelectorAll('[data-hg]').forEach(b=>b.onclick=()=>{hcat=HGRP[+b.dataset.hg][1][0];draw()});
   draw();
 }
@@ -1168,7 +1180,9 @@ function mediaPage(yr){
   app.innerHTML=`<section class="rbar"><div class="wrap"><h1>Media</h1><p class="mintro">NCTV17 videos from ${vy[vy.length-1]} to today, and newspaper clippings back to ${C[C.length-1][0]}.</p><div class="rtabs eras mjump" role="group" aria-label="Jump to a season">${vy.map(y=>`<button type="button" data-j="my-${y}">${y}</button>`).join('')}<button type="button" data-j="mnews">Newspapers</button></div></div></section>${vy.map(block).join('')}
 <section class="band dark" id="mnews"><div class="wrap"><h2>Newspaper Clippings</h2><p class="sub">${C.length} seasons of scanned articles. Each one opens as a PDF.</p><ul class="ngrid">${C.map(c=>`<li id="mc-${c[0]}"><a href="${esc(c[1])}" ${ext}>${thumb(c[0])?`<img src="assets/team/thumb/${thumb(c[0])}.jpg" alt="" loading="lazy">`:'<span class="nol"><img src="assets/logo.png" alt="" loading="lazy"></span>'}<b>${c[0]}</b><small>${pgs(c[2])}</small></a></li>`).join('')}</ul></div></section>`+footer();
   const go=(id,sm)=>{const e=document.getElementById(id);if(e)window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight,behavior:sm?'smooth':'auto'})};
-  app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(b.dataset.j,1));
+  app.querySelectorAll('.mss').forEach((sec,i)=>{if(!i)return;sec.classList.add('cz');const sd=sec.querySelector('.mside');sd.insertAdjacentHTML('beforeend','<button type="button" class="mtog">Show videos ↓</button>');sd.querySelector('.mtog').onclick=e=>{const o=sec.classList.toggle('cz');e.target.textContent=o?'Show videos ↓':'Hide videos ↑'}});
+  app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const e=document.getElementById(b.dataset.j);if(e&&e.classList.contains('cz'))e.querySelector('.mtog').click();go(b.dataset.j,1)});
+  if(yr){const ms=document.getElementById('my-'+yr);if(ms&&ms.classList.contains('cz'))ms.querySelector('.mtog').click();}
   if(yr){const id=vy.includes(+yr)?'my-'+yr:'mc-'+yr,e=document.getElementById(id);if(e){if(id[1]==='c')e.classList.add('on');setTimeout(()=>go(id[1]==='c'?'mnews':id),0)}}
 }
 
