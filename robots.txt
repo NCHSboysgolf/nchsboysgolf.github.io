@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nchsboysgolf.github.io/sitemap.xml
