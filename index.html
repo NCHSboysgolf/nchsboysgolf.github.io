@@ -1064,7 +1064,7 @@ function heroSearch(){const q=document.getElementById('hq'),box=document.getElem
   else if(e.key==='Enter'){e.preventDefault();location.hash='p-'+hits[sel].slug}});
  document.addEventListener('click',e=>{if(!e.target.closest('.hsbox'))box.hidden=true});}
 /* dual record: 9-hole duals only, same rule as the History sheet */
-const isDual=t=>+t[3]===9&&t[7]!=='Match Play'&&t[7]!=='Quad'&&(t[9]!==''||t[10]!==''||t[11]!=='');
+const isDual=t=>(+t[3]===9||(t[0]>=1961&&t[0]<=1969&&t[7]==='Dual'))&&t[7]!=='Match Play'&&t[7]!=='Quad'&&(t[9]!==''||t[10]!==''||t[11]!=='');
 function seasonInfo(y){
   const ts=D.T.filter(t=>t[0]===y&&t[1]===0);
   const sum=(f,k)=>ts.filter(f).reduce((a,t)=>a+(+t[k]||0),0);
