@@ -607,6 +607,7 @@ body .coaches .coach>.hofc{font-size:12px!important;letter-spacing:.02em;padding
 @media(max-width:800px){.scard>.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.scard>.sgrid>div:nth-child(4n){grid-column:1/-1}
 .scard .rlab{grid-column:1/-1;padding:6px!important}.scard .rlab i{writing-mode:horizontal-tb;transform:none;font-size:14px}
 .scard .schead strong{font-size:17px}.scard .schead img{width:38px}.scard small{margin:0 6px;font-size:11px!important;letter-spacing:.03em}.scard .sfoot{gap:8px;flex-direction:column}.scard .sfoot span{min-width:0}}
+#coaches .coach>b.chn{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}#coaches .coach>b.chn .hofc{margin:0;font-family:'Source Sans 3',sans-serif;white-space:nowrap;font-size:12px!important;letter-spacing:.03em;padding:2px 9px 2px 3px}
 </style>
 
 <script>
@@ -753,6 +754,7 @@ function home(){
  <h2>Varsity Head Coaches</h2><p class="sub">Each varsity head coach’s tenure, dual record, conference and postseason titles, and State qualifiers. Dual records include only seasons with results on file.</p>
  <div class="coaches open">${PROG.coaches.map(c=>`<div class="coach"><a class="cpa" href="#${cSlug(c[0])}" tabindex="-1" aria-hidden="true"><img class="cph" src="assets/heads/${slug(c[0])}.jpg" alt="" loading="lazy" width="288" height="360"></a><b><a href="#${cSlug(c[0])}">${esc(c[0])}</a></b>${HOFC[c[0]]?`<em class="hofc"><span class="hofn"><img src="assets/hof-n.png" alt=""></span>NCHS Athletic Hall of Fame · ${HOFC[c[0]]}</em>`:''}<span>${esc(c[1])}</span><span>${esc(c[2])}</span>${c[3].length?`<dl>${c[3].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`).join('')}</div>
 </div></section>`+footer();heroSearch();tripPop();
+  app.querySelectorAll('#coaches .coach>.hofc').forEach(h=>{const b=h.parentElement.querySelector(':scope>b');b.classList.add('chn');const n=h.querySelector('.hofn');h.textContent='Hall of Fame · '+(h.textContent.match(/\d{4}/)||[''])[0];h.prepend(n);h.title='NCHS Athletic Hall of Fame';b.append(h)});
   (()=>{const hs=app.querySelector('.hsheet');if(!hs)return;hs.classList.add('scard');const gd=hs.firstElementChild,cells=[...gd.children];gd.classList.add('sgrid');
     [['9 Holes','r9'],['18 Holes','r18'],['Team','rt']].forEach(([t,c],i)=>{const l=document.createElement('div');l.className='rlab '+c;l.innerHTML=`<i>${t}</i>`;gd.insertBefore(l,cells[i*3])});
     hs.insertAdjacentHTML('afterbegin',`<div class="schead"><img src="assets/logo.png" alt=""><div><strong>Naperville Central Redhawks</strong><span>Varsity Program Bests · 1956–2026</span></div></div>`);
