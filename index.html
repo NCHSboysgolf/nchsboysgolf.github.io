@@ -578,6 +578,35 @@ body .coaches .coach>.hofc{font-size:12px!important;letter-spacing:.02em;padding
 .mtog{margin-top:10px;padding:9px 16px;border:0;border-radius:6px;background:#111;color:#fff;font:700 14px/1 inherit;cursor:pointer}
 @media(max-width:800px){.mss.cz .mph{width:72px}.mss.cz .mside{gap:4px 12px}.ngrid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}.ngrid a>:not(b):not(small){display:none!important}.ngrid a{padding:10px!important;background:#1d1d1d;border-radius:6px;display:block}}
 .s74sum{margin:26px 0 4px;max-width:48em}.s74sum h3{font:700 13px/1 inherit;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;opacity:.75}.s74sum p{font-size:17px;line-height:1.6;margin:0}
+/* logo watermark on red headers */
+.rhero{position:relative;overflow:hidden;isolation:isolate}
+.rhero::after{content:"";position:absolute;z-index:-1;right:-70px;top:50%;transform:translateY(-50%) rotate(-8deg);width:min(560px,70vw);aspect-ratio:840/786;background:url(assets/logo-wm.png) center/contain no-repeat;opacity:.16;pointer-events:none}
+.rhero.hg .aghost{display:none}.rhero.hb::after{display:none}
+.rhero.hg::after{top:58%;right:-40px;width:min(600px,80vw)}
+@media(max-width:800px){.rhero::after{right:-90px;width:min(380px,85vw);opacity:.13}}
+.rhero.hg::after{right:auto;left:52%;top:55%;transform:translate(-50%,-50%) rotate(-8deg);width:min(520px,60vw)}@media(max-width:800px){.rhero.hg::after{left:auto;right:-90px;transform:translateY(-50%) rotate(-8deg)}}
+/* Program Bests as a golf scorecard */
+.hsheet.scard>.schead>div{background:none!important;padding:0!important;text-align:left!important;outline:0!important;color:#fff}
+.hsheet.scard>.sfoot{border:0!important;border-top:2px solid #111!important;border-radius:0!important;display:flex!important}
+.hsheet.scard>.sgrid>.rlab{background:#0d0d0d!important}.hsheet.scard>.sgrid>.rlab.r18{background:#c8102e!important}.hsheet.scard>.sgrid>.rlab.rt{background:#555!important}
+.hsheet.scard{background:#fbfaf3;padding:0;border-radius:4px;overflow:hidden}
+.scard .schead{display:flex;align-items:center;gap:14px;background:#0d0d0d;color:#fff;padding:10px 16px;border-bottom:4px solid #c8102e}
+.scard .schead img{width:46px;height:auto;background:#fff;border-radius:50%;padding:2px}
+.scard .schead strong{display:block;font:700 22px/1.1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:0;color:#fff}
+.scard .schead span{display:block;font-size:14px;color:#ddd!important;padding:0}
+.scard .schead em{margin-left:auto!important;font:700 13px/1 "Source Sans 3",sans-serif!important;letter-spacing:.18em;text-transform:uppercase;color:#fff!important;border:1.5px solid #fff;padding:7px 10px;vertical-align:0}
+.scard>.sgrid{grid-template-columns:54px repeat(3,minmax(0,1fr))!important;border:0!important;border-radius:0!important;background:#111;gap:1px!important;margin:0}
+.scard>.sgrid>div{background:#fbfaf3!important;outline:0!important;padding-bottom:14px!important}
+.scard .rlab{display:flex;align-items:center;justify-content:center;padding:0!important;background:#0d0d0d!important}
+.scard .rlab.r18{background:#c8102e!important}.scard .rlab.rt{background:#555!important}
+.scard .rlab i{writing-mode:vertical-rl;transform:rotate(180deg);font:700 15px/1 Oswald,"Arial Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;font-style:normal}
+.scard small{background:none!important;color:#555!important;min-height:0!important;padding:10px 6px 0!important;text-transform:uppercase;letter-spacing:.06em;font-size:13px!important;border-bottom:1px dashed #bbb;margin:0 14px;padding-bottom:8px!important}
+.scard .sfoot{background:#fbfaf3;display:flex;gap:22px;padding:12px 16px;border-top:2px solid #111;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#555;flex-wrap:wrap}
+.scard .sfoot span{display:flex;align-items:baseline;gap:8px;flex:1;font-size:13px!important;padding:0;color:#555!important;min-width:150px}
+.scard .sfoot i{flex:1;border-bottom:1px solid #111;font:italic 600 17px/1.2 Georgia,serif;letter-spacing:0;text-transform:none;color:#1a3a8a;padding:0 4px 2px;white-space:nowrap}
+@media(max-width:800px){.scard>.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.scard>.sgrid>div:nth-child(4n){grid-column:1/-1}
+.scard .rlab{grid-column:1/-1;padding:6px!important}.scard .rlab i{writing-mode:horizontal-tb;transform:none;font-size:14px}
+.scard .schead strong{font-size:17px}.scard .schead img{width:38px}.scard small{margin:0 6px;font-size:11px!important;letter-spacing:.03em}.scard .sfoot{gap:8px;flex-direction:column}.scard .sfoot span{min-width:0}}
 </style>
 
 <script>
@@ -724,6 +753,10 @@ function home(){
  <h2>Varsity Head Coaches</h2><p class="sub">Each varsity head coach’s tenure, dual record, conference and postseason titles, and State qualifiers. Dual records include only seasons with results on file.</p>
  <div class="coaches open">${PROG.coaches.map(c=>`<div class="coach"><a class="cpa" href="#${cSlug(c[0])}" tabindex="-1" aria-hidden="true"><img class="cph" src="assets/heads/${slug(c[0])}.jpg" alt="" loading="lazy" width="288" height="360"></a><b><a href="#${cSlug(c[0])}">${esc(c[0])}</a></b>${HOFC[c[0]]?`<em class="hofc"><span class="hofn"><img src="assets/hof-n.png" alt=""></span>NCHS Athletic Hall of Fame · ${HOFC[c[0]]}</em>`:''}<span>${esc(c[1])}</span><span>${esc(c[2])}</span>${c[3].length?`<dl>${c[3].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>`).join('')}</div>
 </div></section>`+footer();heroSearch();tripPop();
+  (()=>{const hs=app.querySelector('.hsheet');if(!hs)return;hs.classList.add('scard');const gd=hs.firstElementChild,cells=[...gd.children];gd.classList.add('sgrid');
+    [['9 Holes','r9'],['18 Holes','r18'],['Team','rt']].forEach(([t,c],i)=>{const l=document.createElement('div');l.className='rlab '+c;l.innerHTML=`<i>${t}</i>`;gd.insertBefore(l,cells[i*3])});
+    hs.insertAdjacentHTML('afterbegin',`<div class="schead"><img src="assets/logo.png" alt=""><div><strong>Naperville Central Redhawks</strong><span>Varsity Program Bests · 1956–2026</span></div></div>`);
+    hs.insertAdjacentHTML('beforeend',`<div class="sfoot"><span>Scorer <i>Redhawk Boys Golf</i></span><span>Attest <i>Program Records</i></span><span>Date <i>Since 1956</i></span></div>`)})();
   app.querySelectorAll('#coaches .coach').forEach(c=>{const d=c.querySelector('dl'),h=c.querySelector('b a').getAttribute('href');const lk=`<a class="cmore" href="${h}">The ${c.querySelector('b a').textContent.split(' ').pop()} Years →</a>`;if(d)d.outerHTML=lk;else c.insertAdjacentHTML('beforeend',lk)});
   const sb=app.querySelector('#coaches .sub');if(sb)sb.textContent='Six head coaches in 71 seasons. Tap a coach for his titles, State trips and standout golfers.';
 }
