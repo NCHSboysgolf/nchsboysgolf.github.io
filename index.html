@@ -654,7 +654,7 @@ function list(cat,lv,yr,all){
   out.forEach((o,i)=>{o.tie=out.some((x,j)=>j!==i&&x.rk===o.rk)});
   return all?out:out.slice(0,25).filter(o=>o.rk<=25);
 }
-const EVN={'203 MATCH':'D203 Match Play','203 MATCHPL':'D203 Match Play','203MATCH':'D203 Match Play','203MATCHNN':'D203 Match Play','203 Match Play':'D203 Match Play','DISTRICT 203':'D203 Match Play',
+const EVN={'Match-Match-Medal':'Match-Match-Medal Tournament','203 MATCH':'D203 Match Play','203 MATCHPL':'D203 Match Play','203MATCH':'D203 Match Play','203MATCHNN':'D203 Match Play','203 Match Play':'D203 Match Play','DISTRICT 203':'D203 Match Play',
 'BOB STERR':'Bob Sterr Invitational','BOBSTERR':'Bob Sterr Invitational','Bob Sterr':'Bob Sterr Invitational','Bob Sterr Inv.':'Bob Sterr Invitational','Bob Sterr Invite':'Bob Sterr Invitational','Bob Sterr Invite – Team 1':'Bob Sterr Invitational – Team 1','Bob Sterr Invite – Team 2':'Bob Sterr Invitational – Team 2',
 'CITY':'City Meet','CITY NN':'City Meet (Naperville North)','DEKALB':'DeKalb','Dekalb':'DeKalb','DGS':'Downers Grove South','DGS QUAD':'Downers Grove South Quad',
 'DVC':'DVC Tournament','DVC JV':'DVC Tournament','DVC MEET':'DVC Tournament','DVC TOUR':'DVC Tournament','DVC TOURN':'DVC Tournament','DVC Tourn.':'DVC Tournament',
@@ -665,7 +665,7 @@ const EVN={'203 MATCH':'D203 Match Play','203 MATCHPL':'D203 Match Play','203MAT
 'HUNT/SWIFTY':'Hunt/Gustafson Match Play','Swifty/Hunt MP':'Hunt/Gustafson Match Play','Hunt/Mikey MP':'Hunt/Gustafson Match Play','MIKEY G MP':'Gustafson Match Play',
 'L-PERU INVITE':'LaSalle-Peru Invitational','L. PERU INVIT':'LaSalle-Peru Invitational','L.PERU INV.':'LaSalle-Peru Invitational','LASALLE INV':'LaSalle-Peru Invitational','LeSalle-Peru':'LaSalle-Peru Invitational','LP INVITE':'LaSalle-Peru Invitational','LP Invitational (LaSalle-Peru)':'LaSalle-Peru Invitational',
 'LAKE PARK':'Lake Park','LOCKPORT':'Lockport','LYONS':'Lyons Township','Lyons':'Lyons Township','LYONS JV':'Lyons Township (JV)',
-'M-M-M':'Match-Match-Medal','M-M-M INVITE':'Match-Match-Medal','M-M-M TOURN':'Match-Match-Medal','M-M-MEDAL':'Match-Match-Medal','MMM':'Match-Match-Medal','Match Medal':'Match-Match-Medal',
+'M-M-M':'Match-Match-Medal Tournament','M-M-M INVITE':'Match-Match-Medal Tournament','M-M-M TOURN':'Match-Match-Medal Tournament','M-M-MEDAL':'Match-Match-Medal Tournament','MMM':'Match-Match-Medal Tournament','Match Medal':'Match-Match-Medal Tournament',
 'MAC':'Bishop McNamara Invitational','MACNAMARA':'Bishop McNamara','MCNAMARA':'Bishop McNamara','McNamara':'Bishop McNamara','METEA':'Metea Valley','Metea':'Metea Valley','MVHS':'Metea Valley','MONTINI':'Montini',
 'N Quad':'Naperville North Quad','NN Quad':'Naperville North Quad','QUAD NN':'Naperville North Quad','NAPQUAD':'Naperville Quad','Naper Quad':'Naperville Quad','Naper Quad JV':'Naperville Quad (JV)','Naper Quad jv':'Naperville Quad (JV)','naper quad jv':'Naperville Quad (JV)',
 'NAP. NORTH':'Naperville North','NAPER N':'Naperville North','NAPER NORTH':'Naperville North','NN':'Naperville North','NNHS':'Naperville North','NVHS':'Neuqua Valley','Neuqua':'Neuqua Valley','NVHS JV':'Neuqua Valley (JV)',
@@ -1031,6 +1031,58 @@ function halfRows(h){const m=new Map(),ev=new Map();
   return [...m].map(([p,s])=>({p,s}))}
 // golf tee lying on its side; the point shows the direction (flipped for next season)
 const TEE='<svg class="tee" viewBox="0 0 58 24" aria-hidden="true"><path d="M1 12 L9 9.6 H36 C43 9.6 46 7.5 49 2.6 Q50 1 52 1 H54.5 Q57 1 57 3.5 V20.5 Q57 23 54.5 23 H52 Q50 23 49 21.4 C46 16.5 43 14.4 36 14.4 H9 Z"/></svg>';
+/* ---------- season summaries ---------- */
+function seasonStory(y,s,golf,A){
+  const fn=n=>n, andL2=L=>L.length<2?(L[0]||''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
+  const out=[],conf=y>=1975?'DVC':'conference',C=s.coach,ln=C?C.split(' ').pop():'';
+  const first=C&&y>1956&&coachOf(y-1)!==C,last=C&&((y<2026&&coachOf(y+1)!==C)||(y===2026&&C==='Barry Baldwin'));
+  const champ=DVCCH.includes(y)?'won the DVC title':CONF.includes(y)?'won the conference title':'';
+  const dvf=s.dv&&/^T?-?\d/.test(s.dv)&&!champ?`finished ${s.dv} in the ${conf}`:'';
+  const rec=s.rec?(s.crec&&s.crec===s.rec?`went ${s.rec} in ${y>=1975?'DVC':'conference'} dual meets`:`went ${s.rec} in dual meets${s.crec?` (${s.crec} in ${y>=1975?'DVC':'conference'} duals)`:''}`):'';
+  const what=[rec,champ||dvf].filter(Boolean);
+  const coachTxt=C?` in Coach ${ln}’s ${first?'first season as head coach':last?'final season as head coach':ord(y-[...Array(80)].map((_,i)=>y-i).filter(z=>z>=1956&&coachOf(z)===C).pop()+1)+' season'}`:'';
+  out.push(what.length?`The ${y} Redhawks ${andL2(what)}${coachTxt}.`:`The ${y} Redhawks played${coachTxt}.`);
+  if(DVCT.includes(y))out.push('They also won the DVC Tournament as a team.');
+  /* postseason */
+  const tt=ty=>s.ts.find(t=>t[7]===ty&&t[1]===0),rg=tt(y<1982?'District':'Regional')||tt('Regional')||tt('District'),sc=tt('Sectional'),stR=PROG.state.find(x=>x[0]===y);
+  const nmR=y<1982?'District':'Regional',P=[];
+  const pl=(t,nm)=>{if(!t)return '';const p=+t[12];return p===1?`won the ${nm}${t[4]?` with a ${t[4]}`:''}`:p?`finished ${ord(p)} at the ${nm}${t[4]?` with a ${t[4]}`:''}`:''};
+  if(REGT.includes(y)&&!(rg&&+rg[12]))P.push(`won the ${nmR}`);else if(rg)P.push(pl(rg,nmR));
+  if(SECT.includes(y)&&!(sc&&+sc[12]))P.push('won the Sectional');else if(sc)P.push(pl(sc,'Sectional'));
+  if(stR)P.push(`placed ${stR[1]} at State with a team total of ${stR[2]}`);
+  const PP=P.filter(Boolean).map((x,i,a)=>i&&a[i-1].startsWith('finished ')&&x.startsWith('finished ')?x.slice(9):x);
+  if(PP.length)out.push(`In the postseason, the team ${andL2(PP)}.`);
+  const R=A.map(a=>({n:a[1],a,h:honors({dy:a[0],ac:a[2],poy:a[3],rw:a[4],st:a[5],mvp:a[6],med:a[7],dvc:a[8],reg:a[9],sec:a[10]})}));
+  const ind=[];
+  for(const x of R){const t=x.h.filter(h=>/^(DVC Tournament|Regional|Sectional|District) Champion$/.test(h)).map(h=>h.replace(' Champion',''));const st=!stR&&x.a[5]?x.a[5]:'';
+    if(!t.length&&!st)continue;const fin=/^T?-?\d/.test(st)?st:'';
+    ind.push(`${x.n} ${t.length?`won the ${andL2(t)} individually`:''}${t.length&&st?' and ':''}${st?`advanced to State${t.length?'':' as an individual'}${fin?`, finishing ${fin}`:''}`:''}.`)}
+  out.push(...ind);
+  /* leader and low round */
+  const live=golf.map(p=>({p,z:p.seasons.find(z=>z.yr===y)})).filter(o=>o.z&&o.z.rd);
+  if(live.length){const mx=Math.max(...live.map(o=>o.z.rd)),q=live.filter(o=>o.z.rd>=Math.max(3,mx/2));
+    const n9=q.filter(o=>o.z.n9).length,h=n9>=q.filter(o=>o.z.n18).length?9:18,k=h===9?['n9','s9']:['n18','s18'];
+    const L=q.filter(o=>o.z[k[0]]).map(o=>({n:o.p.name,a:o.z[k[1]]/o.z[k[0]],r:o.z[k[0]]})).sort((a,b)=>a.a-b.a)[0];
+    if(L)out.push(`${L.n} led the team with a ${L.a.toFixed(2)} ${h===9?'9-hole':'18-hole'} scoring average.`)}
+  const poyN=R.filter(x=>x.h.includes('DVC Player of the Year')).map(x=>x.n);
+  const lows=['r9','r18'].flatMap(c=>list(c,0,'all').filter(x=>+String(x.yr).slice(0,4)===y).map(x=>({...x,h:c==='r9'?9:18})));
+  if(lows.length){const lo=lows.sort((a,b)=>(a.tp??99)-(b.tp??99)||a.val-b.val)[0];{const en=lo.ev?evName(lo.ev,lo.h,y):'',at=!en?'':/^vs\.? /i.test(en)?` against ${en.replace(/^vs\.? /i,'')}`:` at the ${en.replace(/^the /i,'')}`;out.push(`${lo.p.name}’s ${lo.val}${lo.tp!=null?` (${tp(lo.tp)})`:''}${at} was the team’s low ${lo.h}-hole round.`)}}
+  if(poyN.length)out.push(`${andL2(poyN)} was named DVC Player of the Year.`);
+  /* honors */
+  const H=l=>R.filter(x=>x.h.includes(l)).map(x=>x.n);
+  const poy=H('DVC Player of the Year'),ac=H('All-Conference'),hm=H('Honorable Mention'),mvp=H('Team MVP'),rw=H('Red & White Award');
+  if(ac.length)out.push(`${andL2(ac)} ${ac.length>1?'earned':'earned'} All-Conference honors${hm.length?`, and ${andL2(hm)} ${hm.length>1?'were':'was'} named Honorable Mention`:''}.`);
+  const aw=[mvp.length?`Team MVP went to ${andL2(mvp)}`:'',rw.length?`${andL2(rw)} received the Red & White Award`:''].filter(Boolean);
+  if(aw.length)out.push(aw.join(', and ')+'.');
+  /* he / his when the same golfer starts back-to-back sentences */
+  let subj='';
+  for(let i=0;i<out.length;i++){
+    if(subj&&out[i].startsWith(subj+'’s '))out[i]='His '+out[i].slice(subj.length+3);
+    else if(subj&&out[i].startsWith(subj+' ')&&!out[i].startsWith(subj+','))out[i]='He '+out[i].slice(subj.length+1);
+    else if(!/^(He|His) /.test(out[i])){const m=out[i].match(/^([A-Z][\w.’'-]+ [A-Z][\w.’'-]+)(’s)? (?!Redhawks)/);subj=m&&!/^(The|In|They|Team) /.test(out[i])?m[1]:''}}
+  return out.length>1||s.rec?out.join(' '):'';
+}
+
 function season(y){
   if(!(y>=1956&&y<=2026)){app.innerHTML=`<section class="band"><div class="wrap"><h1>Season not found</h1><p><a href="#seasons">Back to all seasons</a></p></div></section>`;return}
   const s=seasonInfo(y);
@@ -1088,7 +1140,7 @@ function season(y){
     main=[['S','Spring','1973–74 School Year · IHSA Spring Season'],['F','Fall','1974–75 School Year · IHSA Fall Season']].map(([k,nm,sub],i)=>{const ts=s.ts.filter(t=>half74(t[2])===k),S=statsOf(ts,{fin:[[dvp(nm),'Conference Finish'],[st(k),'State Finish']]});return sect(`<div id="h74-${k}"><h2 class="s74">${nm} 1974</h2><p class="sub">${sub}</p><div class="tags">${tg(k,nm).map(t=>`<span class="tag gold">${t}</span>`).join('')}</div>${S.html}</div>${hf(k)}${cols(resultsOf(ts,S.bt,{strip:1}),rosterOf(halfRows(k)))}`,i?' alt':'')}).join('')+(half('').length?sect(honOf(awRows(half('')),'Other 1974 Honors')+'<p class="sub" style="margin-top:12px">Our records don’t say whether these belong to the spring or the fall season.</p>'):'');
   }else{
     const S=statsOf(s.ts),golf=P.filter(p=>p.seasons.some(x=>x.yr===y));top=S.html;
-    main=sect(cols([honOf(awRows(A)),finOf(awRows(A))].filter(Boolean).join('<div class="sgap"></div>'),resultsOf(s.ts,S.bt)))+sect(rosterOf(golf.map(p=>({p,s:p.seasons.find(x=>x.yr===y)}))),' alt');
+    main=((t=>t?`<section class="band sbody pstory"><div class="wrap"><h2>Season Summary</h2><p>${esc(t)}</p></div></section>`:'')(seasonStory(y,s,golf,A)))+sect(cols([honOf(awRows(A)),finOf(awRows(A))].filter(Boolean).join('<div class="sgap"></div>'),resultsOf(s.ts,S.bt)))+sect(rosterOf(golf.map(p=>({p,s:p.seasons.find(x=>x.yr===y)}))),' alt');
   }
   const ps=TEAMPICS.includes(y)?picsFor(y):[];
   const pic=p=>`<button type="button" class="sphoto" aria-label="View the ${y} ${p.lab?p.lab.toLowerCase()+' ':''}team photo${(D.PH||{})[p.f]?' and names':''}"><img class="sbg" src="assets/team/${p.f}.jpg" alt="" aria-hidden="true"><img class="sfg" src="assets/team/${p.f}.jpg" alt="${y} ${p.lab?p.lab.toLowerCase()+' ':''}team photo"><i>${p.lab?p.lab+' · ':''}${(D.PH||{})[p.f]?'See Names':'Enlarge Photo'}</i></button>`;
