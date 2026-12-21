@@ -566,6 +566,7 @@ body .slat.hd>*,body .t th,body .sbody .t th{font-size:14px}
 @media(max-width:640px){.cgl{grid-template-columns:minmax(0,1fr)}.ctl>div{grid-template-columns:minmax(0,1fr)}.cnv a{font-size:19px}}
 body .coaches .coach>.hofc{font-size:12px!important;letter-spacing:.02em;padding-left:5px;padding-right:9px}@media(min-width:801px) and (max-width:1250px),(max-width:385px){body .coaches .coach>.hofc{font-size:11px!important;letter-spacing:0;line-height:1.3}}
 .cgl .cgh{display:inline-block;vertical-align:middle;margin:-8px 0 -3px 8px;line-height:0}.cgl .cgh svg{width:28px;height:28px;display:block}
+.pstory p{font-size:17px;line-height:1.6;margin:0;max-width:48em}.band.pstory{padding-bottom:8px}.pst em.thn{display:block;font-weight:600;opacity:.85;margin-top:1px}
 </style>
 
 <script>
@@ -839,13 +840,63 @@ function honors(a){const h=[],med=a.med||'';if(a.dvc)h.push(a.dvc==='1st'?'DVC T
   const post=(lab,fin)=>{if(/Regional|District/.test(lab)&&/Regional/.test(med)||/Sectional/.test(lab)&&/Sectional/.test(med)||fin==='1st')h.push(lab+' Champion');else if(fin)h.push(lab+' '+fin)};
   post((a.yr||a.dy)<1982?'District':'Regional',a.reg);post('Sectional',a.sec);if(a.st){const q=/^(Qualified|–)$/.test(a.st)?'':` (${a.st})`;h.push((a.yr&&TEAMST.has(+a.yr)?'State Team':'State Qualifier')+q)}if(a.rw==='Y')h.push('Red & White Award');if(a.mvp==='Y')h.push('Team MVP');return h}
 let ro=null;
+/* ---------- short golfer career summaries + "when he finished" ranks ---------- */
+const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'],nw=n=>n<=10?NUMW[n]:String(n),
+ andL=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1],
+ lastYr=p=>Math.max(...p.seasons.filter(s=>s.rd>0).map(s=>s.yr));
+function rkThenNow(p,cat,pick){
+  const L=list(cat,0,'all'),mine=L.filter(x=>x.p===p&&(!pick||pick(x))).sort((a,b)=>a.key-b.key)[0];if(!mine)return null;
+  const Y=lastYr(p),career=cat[0]==='c';
+  const rk=(A)=>({n:A.filter(x=>x.key<mine.key-1e-9).length+1,tie:A.some(x=>x!==mine&&Math.abs(x.key-mine.key)<1e-9)});
+  return {mine,Y,now:rk(L),then:rk(L.filter(x=>career?(x.p===p||lastYr(x.p)<=Y):+String(x.yr).slice(-4)<=Y))};
+}
+const rkS=o=>(o.tie?'T-':'')+ord(o.n);
+function thenTag(p,cat,pick){const r=rkThenNow(p,cat,pick);if(!r||r.Y>=2026||r.now.n>25||r.then.n>=r.now.n)return '';return r.then.n===1?`${r.then.tie?'Tied for Best':'Best'} When He Finished`:`${rkS(r.then)} When He Finished`}
+const SUM26=new Set(['Graeme Cavanagh','Christian Hay','Ryan Kong','Andrew Rosenfeld','Ethan Lubek']);
+function careerShort(p){
+  if((p.y1>=2026||(p.seasons||[]).some(s=>s.yr>=2026))&&!SUM26.has(p.name))return '';
+  const stats=p.seasons.some(s=>s.rd>0),allH=p.aw.flatMap(honors);if(!stats&&!allH.length)return '';
+  const yrs=[...new Set([...p.seasons.map(s=>s.yr),...p.aw.map(a=>a.yr)])].sort((a,b)=>a-b),n=yrs.length;
+  const contig=yrs.every((y,i)=>!i||y===yrs[i-1]+1),span=n===1?`in ${yrs[0]}`:contig?`from ${yrs[0]} to ${yrs[n-1]}`:`in ${andL(yrs.map(String))}`;
+  /* his teams */
+  const T=[],inY=f=>yrs.filter(f),yl=ys=>ys.length>2&&ys.every((y,i)=>!i||y===ys[i-1]+1)?`${nw(ys.length)} straight`:'';
+  const cf=inY(y=>CONF.includes(y));if(cf.length)T.push(cf.length===1?'won a conference title':yl(cf)?`won ${yl(cf)} conference titles`:`won ${nw(cf.length)} conference titles`);
+  const st=PROG.state.filter(x=>yrs.includes(x[0]));if(st.length)T.push(st.length===1?`placed ${st[0][1]} at State`:`made ${nw(st.length)} trips to State`);
+  else{const rg=inY(y=>REGT.includes(y));if(rg.length)T.push(`won ${rg.length===1?'a':nw(rg.length)} ${yrs[0]<1982?'District':'Regional'} title${rg.length>1?'s':''}`)}
+  const out=[`${p.name} played varsity golf ${span}${T.length?`, ${n===1?'a season':'a stretch'} when the Redhawks ${andL(T).replace(/ and won (a|an|two|three|four|five) /,' and $1 ')}`:''}.`];
+  /* his biggest accomplishment */
+  const by={};for(const w of p.aw)for(const h of honors(w))(by[h.replace(/\s*\(.*\)/,'')]=by[h.replace(/\s*\(.*\)/,'')]||[]).push([w.yr,(h.match(/\((.+)\)/)||[])[1]]);
+  const B=[],hof=HOF[p.name];
+  if(hof)B.push(`was inducted into the Naperville Central Athletic Hall of Fame in ${hof.y}`);
+  if(by['DVC Player of the Year'])B.push(`was named DVC Player of the Year in ${andL(by['DVC Player of the Year'].map(x=>String(x[0])))}`);
+  const sq=by['State Qualifier'];
+  if(sq&&B.length<2){const f=sq.filter(x=>x[1]&&/^T?-?\d/.test(x[1])).sort((a,b)=>parseInt(a[1].replace('T-',''))-parseInt(b[1].replace('T-','')))[0];
+    B.push(f&&parseInt(f[1].replace('T-',''))<=10?`finished ${f[1]} at State as an Individual State Qualifier in ${f[0]}`:`was an Individual State Qualifier${sq.length>1?` ${sq.length===2?'twice':nw(sq.length)+' times'}`:''} in ${andL(sq.map(x=>x[0]).sort((a,b)=>a-b).map(String))}`)}
+  const ti=['DVC Tournament','District','Regional','Sectional'].filter(k=>by[k+' Champion']);
+  if(ti.length&&B.length<2)B.push((ti.length>1||by[ti[0]+' Champion'].length>1?`won individual ${andL(ti)} titles`:`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`));
+  const ac=by['All-Conference'];if(ac&&B.length<2)B.push(ac.length>1?`earned All-Conference honors ${ac.length===2?'twice':nw(ac.length)+' times'}`:`earned All-Conference honors in ${ac[0][0]}`);
+  const mv=by['Team MVP']||by['Red & White Award'];if(mv&&B.length<1)B.push(by['Team MVP']?`was named Team MVP in ${andL(mv.map(x=>String(x[0])))}`:`received the Red & White Award in ${andL(mv.map(x=>String(x[0])))}`);
+  if(B.length)out.push(`He ${andL(B)}.`);
+  /* his best ranking, then or now */
+  if(stats){const lab={c18:'career 18-hole average',c9:'career 9-hole average',s18:'18-hole season average',s9:'9-hole season average',r18:'18-hole round',r9:'9-hole round'};let best=null;
+    for(const c of ['c18','s18','r18','c9','s9','r9']){const r=rkThenNow(p,c);if(!r||r.now.n>25)continue;const sc=Math.min(r.now.n,r.Y<2026?r.then.n:99)*10+(c[0]==='c'?0:c[0]==='s'?1:2);if(!best||sc<best.sc)best={...r,c,sc}}
+    if(best){const {c,mine,now,then,Y}=best,what=c[0]==='c'?`his ${lab[c]} (${mine.val})`:c[0]==='s'?`his ${mine.yr} ${lab[c]} (${mine.val})`:`his ${mine.val} in ${mine.yr}`,What=what[0].toUpperCase()+what.slice(1);
+      if(Y<2026&&then.n<now.n)out.push(`When he finished in ${Y}, ${what} ${then.n===1?(then.tie?'was tied for the best':'was the best'):'ranked '+rkS(then)} on record${c[0]==='r'?` for ${c.slice(1)} holes`:''}. It still ranks ${rkS(now)} all-time.`);
+      else if(now.n<=10)out.push(`${What} ${now.n===1?(now.tie?'is tied for the best':'is the best'):'ranks '+rkS(now)} in program history${c[0]==='r'?` for ${c.slice(1)} holes`:''}.`)}}
+  if(GNOTE[p.name])out.push(GNOTE[p.name]);
+  return out.join(' ');
+}
+
+/* personal notes added to a golfer's summary (from Hall of Fame write-ups and other sources) */
+const GNOTE={'Robb Rugg':'He was also the Redhawks’ starting varsity quarterback as a sophomore and junior, while golf was still a spring sport. When boys golf moved to the fall in 1974, he chose golf over football for his senior season, finishing 5th individually as the Redhawks placed 3rd at State, still the program’s best finish. His 69 on the first day of State that fall is still the lowest State round by a Redhawk.'};
+
 function player(p){
   if(!p){app.innerHTML=`<section class="band"><div class="wrap"><h1>Golfer not found</h1><p><a href="#players">Back to all players</a></p></div></section>`;return}
   const hs=(D.HS||{})[p.slug];
   const lvs=p.lvls.length?p.lvls:[0];const main=0,c=p.car[0];
   const rank=(cat,lv)=>{const L=list(cat,lv,'all');const o=L.find(x=>x.p===p);return o?(o.tie?'T-':'')+o.rk:null};
   const rrk=(cat,v)=>{if(v==null)return'';const o=list(cat,main,'all').find(x=>x.p===p&&String(x.val)===String(v));return o?` · #${(o.tie?'T-':'')+o.rk} All-Time`:''};
-  const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:'')],[c.l9??'–','Best 9 Holes'+rrk('r9',c.l9)],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:'')],[c.l18??'–','Best 18 Holes'+rrk('r18',c.l18)],[c.first,'Team-Low Rounds']];
+  const tiles=[[c.rd||p.seasons.filter(s=>s.lv===main).reduce((a,s)=>a+s.rd,0),LV[main]+' Rounds'],[c.n9?f2(c.s9/c.n9):'–',LV[main]+' 9-Hole Average'+(rank('c9',main)?` · #${rank('c9',main)} All-Time`:''),thenTag(p,'c9')],[c.l9??'–','Best 9 Holes'+rrk('r9',c.l9),thenTag(p,'r9',x=>String(x.val)===String(c.l9))],[c.n18?f2(c.s18/c.n18):'–',LV[main]+' 18-Hole Average'+(rank('c18',main)?` · #${rank('c18',main)} All-Time`:''),thenTag(p,'c18')],[c.l18??'–','Best 18 Holes'+rrk('r18',c.l18),thenTag(p,'r18',x=>String(x.val)===String(c.l18))],[c.first,'Team-Low Rounds']];
   const awBy=y=>p.aw.filter(a=>a.yr===y).flatMap(honors);
   const hasStats=p.seasons.some(x=>x.rd>0),mem=MEMORIAL.has(p.name);
   const bst=(f,lo=1)=>{const v=p.seasons.map(f).filter(x=>x!=null&&x!==0);return v.length>1?(lo?Math.min(...v):Math.max(...v)):null},BB=[bst(x=>x.n9?x.s9/x.n9:null),bst(x=>x.l9),bst(x=>x.n18?x.s18/x.n18:null),bst(x=>x.l18)];
@@ -856,12 +907,13 @@ function player(p){
   const allHon=p.aw.flatMap(honors);
   const yrsT=p.y0===p.y1?p.y0:p.y0+'–'+p.y1,hon=[HOF[p.name]?'Hall of Fame':'',p.name===FIRSTST.n?FIRSTST.t:'',p.poy?'DVC Player of the Year':'',p.nAC?`All-Conference${p.nAC>1?' ×'+p.nAC:''}`:'',...(p.name!==FIRSTST.n?stLabs(p):[]),p.sub70.length?'Sub-70 Club':''].filter(Boolean);
   const multi=p.seasons.filter(x=>x.n9||x.n18).length>1;
-  const side=hasStats?`<div class="pst">${tiles.map(t=>{const [l,k]=String(t[1]).split(' · ');return `<div><b>${esc(t[0])}</b><span>${esc(l)}</span>${k?`<em>${esc(k.replace(/#(T-)?(\d+)/,(m,t,n)=>(t||'')+ord(+n)))}</em>`:''}</div>`}).join('')}</div>`:mem?`<div class="pros"><p class="pyrs">In Loving Memory</p><p>Member of the ${p.seasons.map(x=>`<a href="#s-${x.yr}">${x.yr}</a>`).join(' & ')} Redhawk Varsity Team</p></div>`:`<div class="pros"><p class="rk1">On the Varsity Roster</p><p class="pyrs">${[...new Set([...p.seasons.map(x=>x.yr),...p.aw.map(x=>x.yr)])].sort().map(y=>`<a href="#s-${y}">${y}</a>`).join(', ')}</p><p>We don’t have any of his scores on file.</p></div>`;
+  const side=hasStats?`<div class="pst">${tiles.map(t=>{const [l,k]=String(t[1]).split(' · ');return `<div><b>${esc(t[0])}</b><span>${esc(l)}</span>${k?`<em>${esc(k.replace(/#(T-)?(\d+)/,(m,t,n)=>(t||'')+ord(+n)))}</em>`:''}${t[2]?`<em class="thn">${esc(t[2])}</em>`:''}</div>`}).join('')}</div>`:mem?`<div class="pros"><p class="pyrs">In Loving Memory</p><p>Member of the ${p.seasons.map(x=>`<a href="#s-${x.yr}">${x.yr}</a>`).join(' & ')} Redhawk Varsity Team</p></div>`:`<div class="pros"><p class="rk1">On the Varsity Roster</p><p class="pyrs">${[...new Set([...p.seasons.map(x=>x.yr),...p.aw.map(x=>x.yr)])].sort().map(y=>`<a href="#s-${y}">${y}</a>`).join(', ')}</p><p>We don’t have any of his scores on file.</p></div>`;
   const honB=allHon.length?`<div><h2>Honors</h2><dl class="shon phon">${[...new Set(p.aw.map(a=>a.yr))].sort((a,b)=>b-a).map(y=>`<div><dt><a href="#s-${y}">${y}</a></dt><dd>${(p.name===FIRSTST.n&&y===FIRSTST.y?[...awBy(y).filter(h=>h!=='State Qualifier'),FIRSTST.t]:awBy(y)).map(esc).join(', ')}</dd></div>`).join('')}</dl></div>`:'';
   const seaB=hasStats?`<div><h2>Season by Season</h2>${multi?'<p class="sub">Red marks his best season in each column.</p>':''}<div class="scroll"><table class="t rost"><thead><tr><th>Season</th><th class="c">Rounds</th><th class="c">9-Hole Average</th><th class="c">Low 9</th><th class="c">18-Hole Average</th><th class="c">Low 18</th><th class="c hide-xs">Team-Low Rounds</th></tr></thead><tbody>${rows}</tbody></table></div></div>`:'';
   const rounds=k=>{const [y,l]=k.split('|').map(Number);const rs=p.rounds.filter(r=>r[0]===y&&r[1]===l).map((r,i)=>[r,i]).sort((A,B)=>stage(A[0])-stage(B[0])||A[1]-B[1]).map(x=>x[0]);return `<div class="scroll"><table class="t"><thead><tr><th>Event</th><th class="c hide-xs">Holes</th><th class="c">Score</th><th class="c">To Par</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(evLabel(r[0],r[3],r[4]))}${r[7]?'<span class="xh">EXH</span>':''}${r[11]?` <span class="xh">${esc(r[11])}</span>`:''}</td><td class="c hide-xs">${r[4]}</td><td class="c">${sk(r[5],r[6]!=null?r[5]-r[6]:null)}</td><td class="c ${tpc(r[6]!=null?r[5]-r[6]:null)}">${r[6]!=null?tp(r[5]-r[6]):'–'}</td></tr>`).join('')}</tbody></table></div>`};
   const cnt=k=>p.rounds.filter(r=>r[0]+'|'+r[1]===k).length;
   app.innerHTML=`<section class="rhero pl"><div class="wrap"><div><a class="back" href="#players">← All Players</a><div class="hsw"><div class="hsb">${hs?`<a class="hsp" href="#s-${hs}" aria-label="See the ${hs} season"><img src="assets/heads/${p.slug}.jpg" alt="${esc(p.name)} in the ${hs} team photo"></a><p>From the Team Yearbook Photo</p>`:`<div class="hsp blank">${headBlank()}</div><p>Photo Not Available</p>`}</div><div><h1>${esc(p.name)}</h1><p>Varsity ${yrsT}</p></div></div>${hon.length?`<p class="phn">${hon.map(esc).join(' · ')}</p>`:''}${mem&&hasStats?'<p class="phn">In Loving Memory</p>':''}${HOF[p.name]?(h=>`<div class="phof">${hofMedal}<p><b>Athletic Hall of Fame</b><br>Inducted ${h.y} · ${esc(h.sp)} · Class of ${h.cl}</p></div>`)(HOF[p.name]):''}</div>${side}</div></section>
+${(t=>t?`<section class="band sbody pstory"><div class="wrap"><h2>Career Summary</h2><p>${esc(t)}</p></div></section>`:'')(careerShort(p))}
 ${seaB||honB?`<section class="band sbody"><div class="wrap"><div class="${seaB&&honB?'rlow':'rlow one'}">${seaB}${honB}</div>${hasStats&&multi?'<h2 class="pch">Scoring Average by Season</h2><div class="fig" id="fig"><svg></svg></div>':''}</div></section>`:''}
 ${rdByYr.length?`<section class="band sbody alt"><div class="wrap"><h2>Every Round</h2><p class="sub">Under-par rounds are circled, like on a scorecard. A double circle is 3 or more under.${p.rounds.some(r=>r[7]&&!MPBC.test(evName(r[3],r[4],r[0])))?' Exhibition rounds (EXH) count toward his averages but not program records.':''}${p.rounds.some(r=>MPBC.test(evName(r[3],r[4],r[0])))?' Match play and Baldwin Cup rounds don’t count toward averages or records.':''}</p>${rdByYr.length>1?`<div class="ltrs ryrs" role="group" aria-label="Season">${rdByYr.map((k,i)=>`<button type="button" data-ry="${k}" aria-pressed="${!i}">${k.split('|')[0]}</button>`).join('')}</div>`:''}<p class="ryc" id="ryc"></p><div id="ryo"></div></div></section>`:''}`+footer();
   if(rdByYr.length){const sh=k=>{document.getElementById('ryc').textContent=`${k.split('|')[0]} · ${cnt(k)} Round${cnt(k)===1?'':'s'}`;document.getElementById('ryo').innerHTML=rounds(k);app.querySelectorAll('[data-ry]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ry===k))};app.querySelectorAll('[data-ry]').forEach(b=>b.onclick=()=>sh(b.dataset.ry));sh(rdByYr[0])}
