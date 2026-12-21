@@ -876,7 +876,6 @@ function careerShort(p){
   ranks.sort((a,b)=>a.sc-b.sc);
   const star=!!hof||!!poy||sq.length>=2||(sqF&&fin(sqF[1])<=10)||ac.length>=3||ranks.some(r=>r.now.n<=10&&r.c[0]!=='r')||ranks.some(r=>r.now.n<=3);
   const B=[],said=new Set();
-  if(hof)B.push(`was inducted into the Naperville Central Athletic Hall of Fame in ${hof.y}`);
   if(poy)B.push(poy.length>1?`was named DVC Player of the Year ${times(poy.length)} (${yrsL(poy.map(x=>x[0]))})`:`was named DVC Player of the Year in ${poy[0][0]}`);
   if(sq.length&&(star||B.length<2)){
     if(star&&sq.length>1){B.push(`was an Individual State Qualifier ${times(sq.length)} (${sqY})`);if(sqF&&fin(sqF[1])<=10)B.push(`finished ${sqF[1]} at State in ${sqF[0]}`)}
@@ -913,6 +912,7 @@ function careerShort(p){
       const rr=now.n===1?(now.tie?'is also tied for the best in program history':'is also the best in program history'):`also ranks ${rkS(now)} all-time`;
       out.push(c[0]==='c'?`His ${lab[c]} (${mine.val}) ${rr}.`:c[0]==='s'?`His ${mine.yr} ${lab[c]} (${mine.val}) ${rr}.`:`His ${mine.val} in ${mine.yr} ${rr}${now.n===1?' for':' among'} ${c.slice(1)}-hole rounds.`)}}}
   if(GNOTE[p.name])out.push(GNOTE[p.name]);
+  if(hof)out.push(`${p.name.split(' ')[0]} was inducted into the Naperville Central Athletic Hall of Fame in ${hof.y}.`);
   return out.join(' ');
 }
 
