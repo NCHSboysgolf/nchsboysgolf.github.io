@@ -877,7 +877,7 @@ function careerShort(p){
   if(ti.length&&B.length<2)B.push((ti.length>1||by[ti[0]+' Champion'].length>1?`won individual ${andL(ti)} titles`:`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`));
   const ac=by['All-Conference'];if(ac&&B.length<2)B.push(ac.length>1?`earned All-Conference honors ${ac.length===2?'twice':nw(ac.length)+' times'}`:`earned All-Conference honors in ${ac[0][0]}`);
   const mv=by['Team MVP'];if(mv&&B.length<1)B.push(`was named Team MVP in ${andL(mv.map(x=>String(x[0])))}`);
-  const rw=by['Red & White Award'];if(rw)B.push(`received the Red & White Award${rw.length>1?` ${rw.length===2?'twice':nw(rw.length)+' times'}`:''} in ${andL(rw.map(x=>x[0]).sort((a,b)=>a-b).map(String))}`);
+  const rw=by['Red & White Award'];if(rw)B.push(`received the Red & White Award in ${Math.max(...rw.map(x=>+x[0]))}`);
   if(B.length)out.push(`He ${andL(B)}.`);
   /* his best ranking, then or now */
   if(stats){const lab={c18:'career 18-hole average',c9:'career 9-hole average',s18:'18-hole season average',s9:'9-hole season average',r18:'18-hole round',r9:'9-hole round'};let best=null;
