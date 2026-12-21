@@ -863,7 +863,7 @@ function careerShort(p){
   const cf=inY(y=>CONF.includes(y));if(cf.length)T.push(cf.length===1?'won a conference title':yl(cf)?`won ${yl(cf)} conference titles`:`won ${nw(cf.length)} conference titles`);
   const st=PROG.state.filter(x=>yrs.includes(x[0]));if(st.length)T.push(st.length===1?`placed ${st[0][1]} at State`:`made ${nw(st.length)} trips to State`);
   else{const rg=inY(y=>REGT.includes(y));if(rg.length)T.push(`won ${rg.length===1?'a':nw(rg.length)} ${yrs[0]<1982?'District':'Regional'} title${rg.length>1?'s':''}`)}
-  const out=[`${p.name} played varsity golf ${span}${T.length?`, ${n===1?'a season':'a stretch'} when the Redhawks ${andL(T).replace(/ and won (a|an|two|three|four|five) /,' and $1 ')}`:''}.`];
+  const out=[`${p.name.split(' ')[0]} played varsity golf ${span}${T.length?`, ${n===1?'a season':'a stretch'} when the Redhawks ${andL(T).replace(/ and won (a|an|two|three|four|five) /,' and $1 ')}`:''}.`];
   /* his biggest accomplishment */
   const by={};for(const w of p.aw)for(const h of honors(w))(by[h.replace(/\s*\(.*\)/,'')]=by[h.replace(/\s*\(.*\)/,'')]||[]).push([w.yr,(h.match(/\((.+)\)/)||[])[1]]);
   const B=[],hof=HOF[p.name];
