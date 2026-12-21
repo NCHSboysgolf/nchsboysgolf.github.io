@@ -639,11 +639,19 @@ body .rhero.arc:not(.hg):not(.hb) .abody{min-height:150px!important}@media(max-w
 .rhero.arc:not(.hg):not(.hb):has(.mscore) .wrap{grid-template-columns:minmax(0,1fr)!important}.rhero.arc:not(.hg):not(.hb) .aprint:has(.mscore){display:none}
 .rhero.arc:not(.hg):not(.hb) .hsb .hsp img{width:78px!important}.rhero.arc:not(.hg):not(.hb) .hsb p{font-size:11px!important}.rhero.arc:not(.hg):not(.hb) .hsw{gap:12px!important;align-items:center}.rhero.arc:not(.hg):not(.hb) .mname2{font-size:30px!important}.rhero.arc:not(.hg):not(.hb) .myrs{font-size:15px!important}
 }
+
+/* readability */
+.foot .fupd{display:block;margin-top:10px;font-size:13px;opacity:.7}
+.hsb p,body .rhero.arc:not(.hg):not(.hb) .hsb p,.pl .hsb p{font-size:13px!important}
+#coaches .coach>b.chn .hofc{font-size:13px!important}@media(max-width:800px){#coaches .coach>b.chn .hofc{font-size:12px!important}}
+@media(max-width:800px){#app a[href^="#p-"]:not(.hsp):not(.cpa):not(.pcard),#app a[href^="#s-"]:not(.yr):not(.sc):not(.dot):not(.abtn){display:inline-block;padding:5px 0}
+#app .shon dd,#app li.hf .rw{line-height:1.5}}
 </style>
 
 <script>
 {
 const app=document.getElementById('app');
+const SITE_UPDATED='December 21, 2026';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const tp=(v,d=0)=>v==null||isNaN(v)?'–':(Math.abs(v)<0.005?'E':(v>0?'+':'−')+Math.abs(v).toFixed(d));
@@ -802,7 +810,7 @@ const faceOf=n=>{const k=slug(n);return (D.HS||{})[k]||k==='bob-sterr'?`<img src
 const faceLink=n=>{const p=bySlug[slug(n)];return p?`<a class="pfi" href="#p-${esc(p.slug)}" tabindex="-1" aria-hidden="true">${faceOf(n)}</a>`:`<span class="pfi">${faceOf(n)}</span>`};
 const withFace=(n,h)=>`<span class="pf">${faceLink(n)}<span class="pfn">${h}</span></span>`;
 const linkName=n=>{const p=bySlug[slug(n)];return p?plink(p):esc(n)};
-const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Golf · History &amp; Records</b><br>Help us complete the record book. Stats are complete for 1983–1988, 1995–1996 and 2000 to today; other seasons come from newspaper archives and may be missing results. If you have scores, clippings or photos from any season, contact Head Coach Brad Neubauer at <a href="mailto:bneubauer@naperville203.org" style="color:#fff">bneubauer@naperville203.org</a>.</div></footer>`;
+const footer=()=>`<footer class="band foot"><div class="wrap"><b>Redhawk Boys Golf · History &amp; Records</b><br>Help us complete the record book. Stats are complete for 1983–1988, 1995–1996 and 2000 to today; other seasons come from newspaper archives and may be missing results. If you have scores, clippings or photos from any season, contact Head Coach Brad Neubauer at <a href="mailto:bneubauer@naperville203.org" style="color:#fff">bneubauer@naperville203.org</a>.<span class="fupd">Last updated ${SITE_UPDATED}</span></div></footer>`;
 
 const RGRP=[['Low Rounds','r9','r18'],['Season Averages','s9','s18'],['Career Averages','c9','c18'],['Team Scores','t9','t18'],['Team Averages','ta9','ta18'],['State Finals','st18','st36']];
 function records(){
