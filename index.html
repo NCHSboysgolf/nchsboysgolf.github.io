@@ -900,7 +900,7 @@ function careerShort(p){
   if(ac.length&&(star||B.length<2))B.push(ac.length>1?`earned All-Conference honors ${times(ac.length)}`:`earned All-Conference honors in ${ac[0][0]}`);
   if(mv&&(star||B.length<1))B.push(mv.length>1?`was named Team MVP ${times(mv.length)} (${yrsL(mv.map(x=>x[0]))})`:`was named Team MVP in ${mv[0][0]}`);
   if(rw)B.push(`received the Red & White Award in ${Math.max(...rw.map(x=>+x[0]))}`);
-  const jn=L=>L.length>1&&L.some(x=>/ and |, plus /.test(x))?L.slice(0,-1).join(', ')+', and '+L[L.length-1]:andL(L);
+  const jn=L=>(L.length>2&&L.some(x=>/ and |, plus /.test(x)))||(L.length>1&&L.some(x=>/, plus /.test(x)))?L.slice(0,-1).join(', ')+', and '+L[L.length-1]:andL(L);
   if(B.length<=3){if(B.length)out.push(`He ${jn(B)}.`)}
   else{const k=Math.ceil(B.length/2);out.push(`He ${jn(B.slice(0,k))}.`);out.push(`He also ${jn(B.slice(k))}.`)}
   /* best season (fuller summaries only) */
@@ -929,7 +929,7 @@ function careerShort(p){
 }
 
 /* personal notes added to a golfer's summary (from Hall of Fame write-ups and other sources) */
-const GNOTE={'Curtis Malm':'His 1995 DVC title, won with a birdie on the first playoff hole, made him the DuPage Valley Conference’s first four-time individual champion.','Robb Rugg':'He was also the Redhawks’ starting varsity quarterback as a sophomore and junior, while golf was still a spring sport. When boys golf moved to the fall in 1974, he chose golf over football for his senior season, and the Redhawks placed 3rd at State, still the program’s best finish. His 69 at State that fall is still the lowest State round by a Redhawk.'};
+const GNOTE={'Scott Persin':'His son, Jackson Persin, played varsity golf for the Redhawks in 2024 and 2025.','Jackson Persin':'His father, Scott Persin, played varsity golf for the Redhawks from 1990 to 1992 and finished 5th at State in 1992.','Curtis Malm':'His 1995 DVC title, won with a birdie on the first playoff hole, made him the DuPage Valley Conference’s first four-time individual champion.','Robb Rugg':'He was also the Redhawks’ starting varsity quarterback as a sophomore and junior, while golf was still a spring sport. When boys golf moved to the fall in 1974, he chose golf over football for his senior season, and the Redhawks placed 3rd at State, still the program’s best finish. His 69 at State that fall is still the lowest State round by a Redhawk.'};
 
 function player(p){
   if(!p){app.innerHTML=`<section class="band"><div class="wrap"><h1>Golfer not found</h1><p><a href="#players">Back to all players</a></p></div></section>`;return}
