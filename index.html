@@ -874,7 +874,7 @@ const NOVS=/Invitational|Tournament|Quad|Triangular|Match Play|Open|Scramble|Cup
 let TT=null;const evLabel=(y,ev,h0)=>{if(!TT){TT=new Map();for(const t of D.T)if(t[1]===0)TT.set(t[0]+'|'+t[2],[t[7],t[3]])}const tv=TT.get(y+'|'+ev)||[],ty=tv[0],h=h0??tv[1];const nm=evName(ev,h,y);return (ty&&/^(Dual|Conference|Quad)$/.test(ty)&&!/^vs\.? /i.test(nm)&&!NOVS.test(nm)?'vs ':'')+nm};
 const courseOf=(y,ev)=>{const r=D.R.find(r=>r[0]===y&&r[1]===0&&r[3]===ev&&r[9]);return r?r[9]:''};
 /* seasons the whole team made State: those golfers are 'with the team', all others qualified individually */
-const stLabs=(p,short)=>[p.stI?`State Qualifier${p.stI>1?' ×'+p.stI:''}`:'',p.stT?`State Team${p.stT>1?' ×'+p.stT:''}`:''].filter(Boolean);
+const stLabs=(p,short)=>p.stI&&p.stT?[`State Qualifier ×${p.stI+p.stT} (${p.stT} with Team, ${p.stI} Individually)`]:[p.stI?`State Qualifier${p.stI>1?' ×'+p.stI:''}`:'',p.stT?`State Team${p.stT>1?' ×'+p.stT:''}`:''].filter(Boolean);
 const FIRSTST={n:'Shawn Moore',y:1958,t:'First State Qualifier in Program History'};
 const MEMORIAL=new Set(['Connor Hunt']);
 const HOF={'Robb Rugg':{y:2016,sp:'Golf & Football',cl:1975},'Curtis Malm':{y:2020,sp:'Golf',cl:1996}};
@@ -1141,6 +1141,7 @@ function careerShort(p){
     if(star&&sq.length>1){B.push(`was an Individual State Qualifier ${times(sq.length)} (${sqY})`);if(sqF&&fin(sqF[1])<=10)B.push(`finished ${sqF[1]} at State in ${sqF[0]}`)}
     if(sqF&&fin(sqF[1])<=10)said.add('st'+sqF[0]);
     if(!(star&&sq.length>1))B.push(sqF&&fin(sqF[1])<=10?`finished ${sqF[1]} at State as an Individual State Qualifier in ${sqF[0]}`:`was an Individual State Qualifier${sq.length>1?' '+times(sq.length):''} in ${sqY}`)}
+  {const tY=p.aw.filter(a=>a.st&&TEAMST.has(+a.yr)).map(a=>+a.yr).sort((a,b)=>a-b);if(sq.length&&tY.length&&B.some(b=>/Individual State Qualifier/.test(b)))B.push(`also went to State with the team in ${andL(tY.map(String))}, making him a ${nw(sq.length+tY.length)}-time State Qualifier`)}
   if(ti.length&&(star||B.length<2)){
     if(star){const tp=[],one={};for(const k of ti){const ys=by[k+' Champion'].map(x=>+x[0]);if(ys.length>1)tp.push(`the ${k} ${times(ys.length)} (${yrsL(ys)})`);else(one[ys[0]]=one[ys[0]]||[]).push(k)}
       for(const y of Object.keys(one).sort()){one[y].forEach(k=>said.add(k+y));tp.push(`the ${y} ${andL(one[y])}`)};B.push(tp.length===1?`won ${tp[0]} individually`:`won ${tp[0]}, plus ${andL(tp.slice(1))}`)}
