@@ -986,7 +986,7 @@ function stateView(kind,dec,q){
   for(const a of D.A)if(a[5])add(+a[0],a[1],fin(a[5]));
   for(const p of P)for(const r of p.rounds)if(r[1]===0&&r[10]==='State')add(r[0],p.name,'');
   const team=kind==='stt',E=[...ent.values()].filter(e=>TEAMST.has(e.y)===team&&inDec(e.y)&&(!q||e.n.toLowerCase().includes(q)));
-  const tile=e=>{const p=PN[e.n],hs=p&&(D.HS||{})[p.slug],rd=p?p.rounds.filter(r=>r[0]===e.y&&r[1]===0&&r[10]==='State'&&r[5]!=null):[],sc=rd.map(r=>r[5]),tot=sc.length>1?sc.reduce((a,b)=>a+b,0):null;if(rd.length===1&&/#\s*2|Day 2/i.test(String(rd[0][3])))sc.unshift('–');
+  const tile=e=>{const p=PN[e.n],hs=p&&(D.HS||{})[p.slug],rd=p?p.rounds.filter(r=>r[0]===e.y&&r[1]===0&&r[10]==='State'&&r[5]!=null):[],sc=rd.map(r=>r[5]),tot=sc.length>1?sc.reduce((a,b)=>a+b,0):null;if(team&&rd.length===1&&/#\s*2|Day 2/i.test(String(rd[0][3])))sc.unshift('–');
     const ph=hs?`<img src="assets/heads/${p.slug}.jpg" alt="" loading="lazy">`:headBlank(1);
     const body=`<span class="stph">${ph}</span><span class="sttx"><b>${esc(e.n)}</b>${!team?`<em>${e.y}</em>`:''}${e.f&&!/^Qualified$/.test(e.f)?`<i class="stf">${esc(e.f)}</i>`:''}${sc.length?`<small>${sc.join(' · ')}${tot?` = ${tot}`:''}</small>`:''}</span>`;
     return p?`<a class="stt" href="#p-${esc(p.slug)}">${body}</a>`:`<span class="stt">${body}</span>`};
