@@ -763,6 +763,13 @@ a.stt:hover{border-color:var(--red)}
 .sthof svg{width:100%;height:100%;display:block}
 .hvmed{width:64px;height:64px;align-self:center;flex:none}.hvmed svg{width:100%;height:100%;display:block}
 @media(max-width:800px){.sthof{width:22px;height:22px;right:-4px;bottom:-5px}.hvmed{width:48px;height:48px}}
+
+/* coach page: black golf tee arrows */
+.cnv .cnl{display:inline-flex;align-items:center;gap:10px}
+.cnv .tee{width:46px;height:19px;fill:#111!important;transition:transform .15s;flex:none}
+.cnv .cnx .tee{transform:scaleX(-1)}
+.cnv .cpv:hover .tee{transform:translateX(-5px)}
+.cnv .cnx:hover .tee{transform:translateX(5px) scaleX(-1)}
 </style>
 
 <script>
@@ -1547,7 +1554,7 @@ function coachPage(sl){
 ${d?`<section class="band sbody alt"><div class="wrap"><h2>Season by Season</h2><p class="sub">Dual records include only seasons with results on file. Red marks a championship.</p><div class="scroll"><table class="t cst"><thead><tr><th>Season</th><th class="c">Dual Record</th><th class="c">Conference Finish</th><th>Postseason</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>
 ${bst?`<section class="band dark"><div class="wrap"><h2>Best Scores Under ${esc(n.split(' ').pop())}</h2><div class="cbs">${bst}</div></div></section>`:''}
 ${gl.length?`<section class="band sbody"><div class="wrap"><h2>Standout Golfers</h2><p class="sub">Individual State qualifiers, individual tournament champions, Top 10 finishers at State and DVC Players of the Year.</p><div class="cgl">${gl.map(([nm,h])=>withFace(nm,`${linkName(nm)}${HOF[nm]?`<a class="cgh" href="#players-hof" title="Athletic Hall of Fame · ${HOF[nm].y}" aria-label="Athletic Hall of Fame, inducted ${HOF[nm].y}">${hofMedal}</a>`:''}${grp(h)}`)).join('')}</div></div></section>`:''}`:''}
-<section class="band sbody alt cnv"><div class="wrap">${nb.map((x,k)=>x?`<a href="#${cSlug(x[0])}"><small>${k?'Next':'Previous'} Head Coach</small>${k?`${esc(x[0])} →`:`← ${esc(x[0])}`}</a>`:'<span></span>').join('')}</div></section>`+footer();
+<section class="band sbody alt cnv"><div class="wrap">${nb.map((x,k)=>x?`<a class="${k?'cnx':'cpv'}" href="#${cSlug(x[0])}"><small>${k?'Next':'Previous'} Head Coach</small><span class="cnl">${k?`${esc(x[0])} ${TEE}`:`${TEE} ${esc(x[0])}`}</span></a>`:'<span></span>').join('')}</div></section>`+footer();
   const bk=document.getElementById('cback');if(bk)bk.onclick=()=>{toCoaches=1};
 }
 let toCoaches=0;
