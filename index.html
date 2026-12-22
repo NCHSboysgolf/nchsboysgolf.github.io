@@ -775,6 +775,10 @@ a.stt:hover{border-color:var(--red)}
 #gr .stt{align-items:start!important;padding:9px 8px 8px!important}
 @media(max-width:800px){#gr .stt{padding:7px 5px 6px 6px!important;grid-template-columns:40px minmax(0,1fr)!important;gap:7px!important}#gr .stph{width:40px!important;height:50px!important}#gr .sttx b{font-size:13.5px!important;letter-spacing:-.1px}}
 #gr .sttx{padding-top:2px}
+
+/* hall of fame badge next to a name on honor tiles */
+.nhof{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;margin-left:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.nhof svg{width:100%;height:100%;display:block}
 </style>
 
 <script>
@@ -1053,7 +1057,7 @@ function stateView(kind,dec,q){
   const team=kind==='stt',E=[...ent.values()].filter(e=>TEAMST.has(e.y)===team&&inDec(e.y)&&(!q||e.n.toLowerCase().includes(q)));
   const tile=e=>{const p=PN[e.n],hs=p&&(D.HS||{})[p.slug],rd=p?p.rounds.filter(r=>r[0]===e.y&&r[1]===0&&r[10]==='State'&&r[5]!=null):[],sc=rd.map(r=>r[5]),tot=sc.length>1?sc.reduce((a,b)=>a+b,0):null;if(team&&rd.length===1&&/#\s*2|Day 2/i.test(String(rd[0][3])))sc.unshift('–');
     const ph=hs?`<img src="assets/heads/${p.slug}.jpg" alt="" loading="lazy">`:headBlank(1);
-    const body=`<span class="stph">${ph}</span><span class="sttx"><b>${esc(e.n)}</b>${!team?`<em>${e.y}</em>`:''}${e.f&&!/^Qualified$/.test(e.f)?`<i class="stf">${esc(e.f)}</i>`:'<i class="stf none">Place not on file</i>'}${sc.length?`<small>${sc.join(' · ')}${tot?` = ${tot}`:''}</small>`:'<small>Scores not on file</small>'}</span>`;
+    const body=`<span class="stph">${ph}</span><span class="sttx"><b>${esc(e.n)}${hofB(e.n)}</b>${!team?`<em>${e.y}</em>`:''}${e.f&&!/^Qualified$/.test(e.f)?`<i class="stf">${esc(e.f)}</i>`:'<i class="stf none">Place not on file</i>'}${sc.length?`<small>${sc.join(' · ')}${tot?` = ${tot}`:''}</small>`:'<small>Scores not on file</small>'}</span>`;
     return p?`<a class="stt" href="#p-${esc(p.slug)}">${body}</a>`:`<span class="stt">${body}</span>`};
   if(!team){const L=E.sort((a,b)=>b.y-a.y||a.n.localeCompare(b.n));
     const first=L.find(e=>e.y===FIRSTST.y&&e.n===FIRSTST.n);
@@ -1068,8 +1072,8 @@ function stateView(kind,dec,q){
 
 /* ---------- honor views inside the Players & Honors page ---------- */
 const PGRP=[['Everyone',['all','Everyone']],['Conference',['ac','All-Conference'],['poy','Player of the Year'],['dvct','DVC Tournament Champions']],['Postseason',['ch','Regional & Sectional Champions'],['stt','State Team'],['sti','Individual State Qualifiers'],['top10','Top 10 at State']],['Team Awards',['rw','Red & White Award'],['mvp','Team MVP']],['Milestones',['sub70','Sub-70 Club'],['hof','Hall of Fame']]];
-function htile(e,showY){const p=e.coach?null:bySlug[slug(e.n)],hs=p&&(D.HS||{})[p.slug],ph=e.coach?`<img src="assets/heads/${slug(e.n)}.jpg" alt="" loading="lazy">`:hs?`<img src="assets/heads/${p.slug}.jpg" alt="" loading="lazy">`:headBlank(1),med=e.hof?`<span class="sthof">${hofMedal}</span>`:'';
-  const body=`<span class="stph">${ph}${med}</span><span class="sttx"><b>${e.coach?'Coach ':''}${esc(e.n)}</b>${showY?`<em>${e.y}</em>`:''}${e.f?`<i class="stf">${e.f}</i>`:''}${e.s?`<small>${e.s}</small>`:''}</span>`;
+function htile(e,showY){const p=e.coach?null:bySlug[slug(e.n)],hs=p&&(D.HS||{})[p.slug],ph=e.coach?`<img src="assets/heads/${slug(e.n)}.jpg" alt="" loading="lazy">`:hs?`<img src="assets/heads/${p.slug}.jpg" alt="" loading="lazy">`:headBlank(1),med='';
+  const body=`<span class="stph">${ph}${med}</span><span class="sttx"><b>${e.coach?'Coach ':''}${esc(e.n)}${hofB(e.n)}</b>${showY?`<em>${e.y}</em>`:''}${e.f?`<i class="stf">${e.f}</i>`:''}${e.s?`<small>${e.s}</small>`:''}</span>`;
   return e.coach?`<a class="stt" href="#c-${slug(e.n)}">${body}</a>`:p?`<a class="stt" href="#p-${esc(p.slug)}">${body}</a>`:`<span class="stt">${body}</span>`}
 function honorView(cat,dec,q){
   const inDec=y=>dec==='all'||(dec==='1950'?y<1970:(y>=+dec&&y<=+dec+9)),tpS=(v,d)=>`${v} (${d==null?'':d===0?'E':(d>0?'+':'−')+Math.abs(d)})`;
@@ -1090,6 +1094,7 @@ function honorView(cat,dec,q){
   const yrs=[...G];
   return head+(yrs.length?yrs.map(([y,l],i)=>`<section class="hvyr"${i>=10?' hidden':''}><h3><a href="#s-${y}">${y}</a></h3><div class="stgrid">${l.map(e=>htile(e,0)).join('')}</div></section>`).join('')+(yrs.length>10?`<button type="button" class="hmore" onclick="this.parentNode.querySelectorAll('.hvyr[hidden]').forEach(x=>x.hidden=false);this.remove()">Show all ${yrs.length} seasons ↓</button>`:''):'<p class="sub">No golfers match.</p>');
 }
+const hofB=n=>HOF[n]||HOFC[n]?`<span class="nhof" title="Naperville Central Athletic Hall of Fame">${hofMedal}</span>`:'';
 /* tile names: shrink a long name a little so it fits on one line */
 function fitNames(){requestAnimationFrame(()=>document.querySelectorAll('#gr .stt b').forEach(b=>{b.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&f>10.5){f-=.5;b.style.setProperty('font-size',f+'px','important')}}))}
 addEventListener('resize',()=>{if(document.querySelector('#gr .stt'))fitNames()});
