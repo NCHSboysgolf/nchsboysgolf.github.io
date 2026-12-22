@@ -751,6 +751,11 @@ coaches:[['Donald Miller','1956–1961','18–20 Dual Record (4 of 6 Seasons on 
 /* ---------- derived data ---------- */
 const TEAMST=new Set(PROG.state.map(x=>x[0]));
 function build(){
+  /* team State trips after 2026 come from the season files (Team Log type "State"), like the sheet's State Trip column */
+  {const g=new Map();for(const t of D.T)if(t[1]===0&&/^State/.test(t[7]||'')&&t[7]!=='State (Individuals)'&&+t[0]>2026){const y=+t[0];if(!g.has(y))g.set(y,[]);g.get(y).push(t)}
+   for(const [y,R] of [...g].sort((a,b)=>a[0]-b[0])){if(TEAMST.has(y))continue;const pl=R.map(t=>t[12]).filter(v=>v!=null&&v!=='').pop(),tot=R.reduce((s,t)=>s+(+t[4]||0),0);
+    TEAMST.add(y);PROG.state.push([y,pl?ord(+String(pl).replace(/\D/g,'')):'',tot?String(tot):'']);}
+   const f=PROG.figs.find(x=>x[1]==='Team State Trips'),last=PROG.state[PROG.state.length-1];if(f&&g.size){f[0]=String(PROG.state.length);f[3]='Most Recent: '+(last[1]?last[1]+' in ':'')+last[0]}}
   const names=D.names, pl=new Map();
   const get=n=>{if(!pl.has(n))pl.set(n,{name:n,slug:slug(n),seasons:[],aw:[],rounds:[]});return pl.get(n)};
   for(const r of D.C){const p=get(names[r[2]]);p.seasons.push({yr:r[0],lv:r[1],rd:r[3]||0,ex:r[4]||0,ct:r[5]||0,first:r[6]||0,n9:r[7]||0,s9:r[8]||0,p9:r[9],l9:r[10],n18:r[11]||0,s18:r[12]||0,p18:r[13],l18:r[14]})}
