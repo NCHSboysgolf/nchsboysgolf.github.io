@@ -779,6 +779,13 @@ a.stt:hover{border-color:var(--red)}
 /* hall of fame badge next to a name on honor tiles */
 .nhof{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.28em;margin-left:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
 .nhof svg{width:100%;height:100%;display:block}
+
+/* everyone list: small round photo beside each name */
+#gr .plist a{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;column-gap:12px!important;row-gap:0!important;align-items:center}
+.plist .pav{grid-row:1/span 2;width:40px;height:40px;border-radius:50%;overflow:hidden;background:#eee;display:block;align-self:start;margin-top:2px}
+.plist .pav img,.plist .pav svg{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+#gr .plist b{grid-column:2}#gr .plist span:not(.pav){grid-column:3}#gr .plist small{grid-column:2/-1!important}
+@media(max-width:800px){#gr .plist a{grid-template-columns:36px minmax(0,1fr) auto!important;column-gap:10px!important}.plist .pav{width:36px;height:36px}}
 </style>
 
 <script>
@@ -1118,7 +1125,7 @@ function players(){
     $('#psub').querySelectorAll('[data-hon]').forEach(b=>b.onclick=()=>{state.hon=b.dataset.hon;draw()});
     if(!idle&&(state.hon==='sti'||state.hon==='stt')){$('#gr').innerHTML=stateView(state.hon,state.dec,q);fitNames();return}
     if(!idle&&state.hon!=='all'){$('#gr').innerHTML=honorView(state.hon,state.dec,q);fitNames();return}
-    $('#gr').innerHTML=(idle?`<h2>Browse by Last Name</h2><div class="ltrs" role="group" aria-label="Last name starts with">${LT.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===pltr}">${l}</button>`).join('')}</div>`:`<h2 aria-live="polite">${L.length} Golfer${L.length===1?'':'s'}</h2>`)+(L.length?`<ul class="plist">${L.map(p=>`<li><a href="#p-${esc(p.slug)}"><b>${esc(p.name)}</b><span>${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</span>${tag(p)?`<small>${esc(tag(p))}</small>`:''}</a></li>`).join('')}</ul>`:'<p class="sub">No golfers match. Try another spelling or choose a different era or honor.</p>');
+    $('#gr').innerHTML=(idle?`<h2>Browse by Last Name</h2><div class="ltrs" role="group" aria-label="Last name starts with">${LT.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===pltr}">${l}</button>`).join('')}</div>`:`<h2 aria-live="polite">${L.length} Golfer${L.length===1?'':'s'}</h2>`)+(L.length?`<ul class="plist">${L.map(p=>`<li><a href="#p-${esc(p.slug)}"><span class="pav">${(D.HS||{})[p.slug]?`<img src="assets/heads/${p.slug}.jpg" alt="" loading="lazy">`:headBlank(1)}</span><b>${esc(p.name)}</b><span>${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</span>${tag(p)?`<small>${esc(tag(p))}</small>`:''}</a></li>`).join('')}</ul>`:'<p class="sub">No golfers match. Try another spelling or choose a different era or honor.</p>');
     $('#gr').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pltr=b.dataset.l;draw();$(`[data-l="${pltr}"]`).focus()})};
   const q=$('#q');q.oninput=()=>{state.q=q.value;draw()};
   app.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{state.dec=b.dataset.dec;app.querySelectorAll('[data-dec]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
