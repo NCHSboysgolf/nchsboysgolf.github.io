@@ -699,6 +699,26 @@ body .rhero.arc:not(.hg):not(.hb) .aprint{margin-top:0!important;align-self:star
 body .rhero.arc:not(.hg):not(.hb) .ahead{margin-bottom:6px!important}
 body #arch .aprint .aphoto img{width:100%!important;height:auto!important}
 }
+
+/* state views */
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:12px 0 0}
+.stt{display:grid!important;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;text-decoration:none;color:inherit}
+a.stt:hover{border-color:var(--red)}
+.stph{width:56px;height:70px;border-radius:6px;overflow:hidden;background:#eee;display:block}
+.stph img,.stph svg{width:100%;height:100%;object-fit:cover;display:block}
+.sttx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sttx b{font-size:16px;font-weight:700;line-height:1.2}
+.sttx em{font-style:normal;color:var(--mute);font-size:14px}
+.sttx small{font-size:13px;color:var(--mute)}
+.stf{font-style:normal;font-weight:700;font-size:13px;color:var(--red)}
+.stcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 14px;background:#fafafa}
+.stcard header{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-bottom:2px solid var(--red);padding-bottom:8px}
+.sty{font:700 28px/1 var(--hd)}.sty small{font-size:16px;color:var(--mute)}
+.stp{font-size:17px}.stp b{color:var(--red);font-size:20px}
+.sts{color:var(--mute);font-size:15px}
+.stcard header a{margin-left:auto;font-weight:700;font-size:14px}
+.stnone{margin:12px 0 0;color:var(--mute);font-size:15px}
+@media(max-width:800px){#gr .stt{display:grid!important}.stgrid{grid-template-columns:1fr 1fr;gap:8px}.stt{grid-template-columns:44px minmax(0,1fr);gap:8px;padding:6px}.stph{width:44px;height:55px}.sttx b{font-size:14px}.sty{font-size:24px}.stcard{padding:12px}.stcard header a{margin-left:0}}
 </style>
 
 <script>
@@ -913,7 +933,7 @@ function records(){
 }
 
 const DECS=[['all','All'],['2020','2020s'],['2010','2010s'],['2000','2000s'],['1990','1990s'],['1980','1980s'],['1970','1970s'],['1950','1950s–60s']];
-const HON=[['all','Everyone'],['ac','All-Conference'],['sti','State Qualifiers'],['stt','State Team'],['poy','Players of the Year']];
+const HON=[['all','Everyone'],['ac','All-Conference'],['sti','Individual State Qualifiers'],['stt','State Team'],['poy','Players of the Year']];
 
 let meetLast=null;
 function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'||a[5]||a[6]==='Y').map(a=>a[1])),pool=P.filter(p=>p.nAC||p.state||p.poy||HN.has(p.name)||p.sub70.length);let p;do{p=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&p===meetLast);meetLast=p;
@@ -956,6 +976,30 @@ function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'|
  return `<section class="rhero arc" id="meet"><span class="aghost" aria-hidden="true">${p.y1}</span><div class="wrap"><div class="ahead"><p class="atitle">Meet a Redhawk Golfer</p><button type="button" id="meetNext" onclick="nextMeet()">Tee Up Another ↻</button></div><div class="abody"><div class="hsw"><div class="hsb">${hs?`<a class="hsp" href="${pg}" aria-label="See ${esc(p.name)}’s page"><img src="assets/heads/${p.slug}.jpg" alt="${esc(p.name)}"></a><p>From the Team Yearbook Photo</p>`:`<a class="hsp blank" href="${pg}" aria-label="See ${esc(p.name)}’s page">${headBlank(1)}</a><p>Photo Not Available</p>`}</div><div><h2 class="mname2"><a href="${pg}">${esc(p.name)}</a></h2><p class="myrs">Varsity ${yt}</p>${hof?`<div class="mmed">${hofMedal}</div>`:''}</div></div><p class="mtx">${mt}</p><div class="mact"><a href="${pg}">See His Page →</a></div></div>${card?`<div class="aprint"><div class="aphoto mscore">${card}</div></div>`:''}</div></section>`}
 const topOf=e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight,behavior:'smooth'});
 function nextMeet(){document.getElementById('meet').outerHTML=meetCard();fitArch();document.getElementById('meetNext').focus({preventScroll:true});if(innerWidth<=800)topOf(document.getElementById('meet'))}
+
+/* ---------- State Qualifiers / State Team view (players page) ---------- */
+function stateView(kind,dec,q){
+  const PN={};P.forEach(p=>PN[p.name]=p);
+  const inDec=y=>dec==='all'||(dec==='1950'?y<1970:(y>=+dec&&y<=+dec+9));
+  const fin=v=>!v||v==='–'?'':/^Qualified$/.test(v)?'Qualified':v.replace(/^Outside Top (\d+)$/,'Outside Top $1');
+  const ent=new Map(),add=(y,n,f)=>{const k=y+'|'+n;if(!ent.has(k))ent.set(k,{y,n,f:f||''});else if(f)ent.get(k).f=f};
+  for(const a of D.A)if(a[5])add(+a[0],a[1],fin(a[5]));
+  for(const p of P)for(const r of p.rounds)if(r[1]===0&&r[10]==='State')add(r[0],p.name,'');
+  const team=kind==='stt',E=[...ent.values()].filter(e=>TEAMST.has(e.y)===team&&inDec(e.y)&&(!q||e.n.toLowerCase().includes(q)));
+  const tile=e=>{const p=PN[e.n],hs=p&&(D.HS||{})[p.slug],rd=p?p.rounds.filter(r=>r[0]===e.y&&r[1]===0&&r[10]==='State'&&r[5]!=null):[],sc=rd.map(r=>r[5]),tot=sc.length>1?sc.reduce((a,b)=>a+b,0):null;
+    const ph=hs?`<img src="assets/heads/${p.slug}.jpg" alt="" loading="lazy">`:headBlank(1);
+    const body=`<span class="stph">${ph}</span><span class="sttx"><b>${esc(e.n)}</b>${!team?`<em>${e.y}</em>`:''}${e.f&&!/^Qualified$/.test(e.f)?`<i class="stf">${esc(e.f)}</i>`:''}${sc.length?`<small>${sc.join(' · ')}${tot?` = ${tot}`:''}</small>`:''}</span>`;
+    return p?`<a class="stt" href="#p-${esc(p.slug)}">${body}</a>`:`<span class="stt">${body}</span>`};
+  if(!team){const L=E.sort((a,b)=>b.y-a.y||a.n.localeCompare(b.n));
+    const first=L.find(e=>e.y===FIRSTST.y&&e.n===FIRSTST.n);
+    return `<h2 aria-live="polite">${L.length} Individual State Qualifier${L.length===1?'':'s'}</h2><p class="sub">Golfers who reached the IHSA State Final on their own, without the team. Newest first. Scores are their State rounds.</p>${L.length?`<div class="stgrid">${L.map(tile).join('')}</div>`:'<p class="sub">No golfers match.</p>'}`}
+  const trips=PROG.state.filter(t=>inDec(t[0])).slice().sort((a,b)=>b[0]-a[0]||(a[3]==='Fall'?-1:1));
+  const used=new Set(),cards=trips.map(t=>{const g=E.filter(e=>e.y===t[0]);if(q&&!g.length)return '';
+    const key=t[0]+(t[3]||'');if(used.has(t[0]+'|g')&&t[3])g.length=0;used.add(t[0]+'|g');
+    const fk=e=>{const r=(PN[e.n]||{rounds:[]}).rounds.filter(r=>r[0]===e.y&&r[1]===0&&r[10]==='State'&&r[5]!=null),n=/\d/.test(e.f)&&!/Outside/.test(e.f)?+e.f.replace(/\D/g,''):9999;return [n,r.length>1?0:1,r.reduce((s,x)=>s+x[5],0)]},sorted=g.sort((a,b)=>{const x=fk(a),y=fk(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||a.n.localeCompare(b.n)});
+    return `<article class="stcard${t[1]==='3rd'||parseInt(t[1])<=5?' top':''}"><header><span class="sty">${t[0]}${t[3]?` <small>${t[3]}</small>`:''}</span><span class="stp"><b>${t[1]}</b> at State</span><span class="sts">${t[2]?`Team ${t[2]}`:''}</span><a href="#s-${t[0]}">Season →</a></header>${sorted.length?`<div class="stgrid">${sorted.map(tile).join('')}</div>`:`<p class="stnone">Lineup not on file. Know who played? <a href="#home">Help us fill it in.</a></p>`}</article>`}).filter(Boolean);
+  return `<h2 aria-live="polite">${trips.length} Team State Trip${trips.length===1?'':'s'}</h2><p class="sub">Every time the team reached the IHSA State Final, newest first. Scores are each golfer's State rounds.</p>${cards.join('')||'<p class="sub">No golfers match.</p>'}`;
+}
 let pltr='A';
 function players(){
   const ltr=p=>last(p.name)[0].toUpperCase(),LT=[...new Set(P.map(ltr))].sort();
@@ -968,6 +1012,7 @@ function players(){
   const tag=p=>[MEMORIAL.has(p.name)?'In Loving Memory':'',HOF[p.name]?'Hall of Fame':'',p.nAC?`All-Conference${p.nAC>1?' ×'+p.nAC:''}`:'',...stLabs(p,1),p.poy?'DVC Player of the Year':'',p.sub70.length?'Sub-70 Club':''].filter(Boolean).join(' · ');
   const draw=()=>{const q=state.q.trim().toLowerCase(),idle=!q&&state.dec==='all'&&state.hon==='all';$('#mslot').hidden=!idle;fitArch();if(document.fonts)document.fonts.ready.then(fitArch);
     const L=P.filter(p=>idle?ltr(p)===pltr:(!q||p.name.toLowerCase().includes(q))&&(state.dec==='all'||(state.dec==='1950'?p.y0<1970:(p.y1>=+state.dec&&p.y0<=+state.dec+9)))&&(state.hon==='all'||(state.hon==='ac'&&p.nAC)||(state.hon==='sti'&&p.stI)||(state.hon==='stt'&&p.stT)||(state.hon==='poy'&&p.poy)));
+    if(!idle&&(state.hon==='sti'||state.hon==='stt')){$('#gr').innerHTML=stateView(state.hon,state.dec,q);return}
     $('#gr').innerHTML=(idle?`<h2>Browse by Last Name</h2><div class="ltrs" role="group" aria-label="Last name starts with">${LT.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===pltr}">${l}</button>`).join('')}</div>`:`<h2 aria-live="polite">${L.length} Golfer${L.length===1?'':'s'}</h2>`)+(L.length?`<ul class="plist">${L.map(p=>`<li><a href="#p-${esc(p.slug)}"><b>${esc(p.name)}</b><span>${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</span>${tag(p)?`<small>${esc(tag(p))}</small>`:''}</a></li>`).join('')}</ul>`:'<p class="sub">No golfers match. Try another spelling or choose a different era or honor.</p>');
     $('#gr').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pltr=b.dataset.l;draw();$(`[data-l="${pltr}"]`).focus()})};
   const q=$('#q');q.oninput=()=>{state.q=q.value;draw()};
