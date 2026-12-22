@@ -745,6 +745,13 @@ a.stt:hover{border-color:var(--red)}
 #arch .mtx a,.rhero.arc:not(#meet) .mtx a{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 
 .stcard a.sty{color:inherit;text-decoration:none}.stcard a.sty:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* honor tiles: every tile the same size */
+#gr .stt{height:90px;box-sizing:border-box;overflow:hidden}
+#gr .sttx{gap:1px}
+#gr .sttx b,#gr .sttx em,#gr .stf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+#gr .sttx small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25}
+@media(max-width:800px){#gr .stt{height:88px}#gr .sttx b{font-size:14px}#gr .sttx em{font-size:13px}#gr .sttx small,#gr .stf{font-size:12px}}
 </style>
 
 <script>
