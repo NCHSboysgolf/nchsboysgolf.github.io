@@ -874,7 +874,7 @@ const NOVS=/Invitational|Tournament|Quad|Triangular|Match Play|Open|Scramble|Cup
 let TT=null;const evLabel=(y,ev,h0)=>{if(!TT){TT=new Map();for(const t of D.T)if(t[1]===0)TT.set(t[0]+'|'+t[2],[t[7],t[3]])}const tv=TT.get(y+'|'+ev)||[],ty=tv[0],h=h0??tv[1];const nm=evName(ev,h,y);return (ty&&/^(Dual|Conference|Quad)$/.test(ty)&&!/^vs\.? /i.test(nm)&&!NOVS.test(nm)?'vs ':'')+nm};
 const courseOf=(y,ev)=>{const r=D.R.find(r=>r[0]===y&&r[1]===0&&r[3]===ev&&r[9]);return r?r[9]:''};
 /* seasons the whole team made State: those golfers are 'with the team', all others qualified individually */
-const stLabs=(p,short)=>p.stI&&p.stT?[`State Qualifier ×${p.stI+p.stT}`]:[p.stI?`State Qualifier${p.stI>1?' ×'+p.stI:''}`:'',p.stT?`State Team${p.stT>1?' ×'+p.stT:''}`:''].filter(Boolean);
+const stLabs=(p,short)=>{const n=p.stI+p.stT;return n?[`State Qualifier${n>1?' ×'+n:''}`]:[]};
 const FIRSTST={n:'Shawn Moore',y:1958,t:'First State Qualifier in Program History'};
 const MEMORIAL=new Set(['Connor Hunt']);
 const HOF={'Robb Rugg':{y:2016,sp:'Golf & Football',cl:1975},'Curtis Malm':{y:2020,sp:'Golf',cl:1996}};
