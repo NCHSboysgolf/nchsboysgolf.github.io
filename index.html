@@ -770,6 +770,11 @@ a.stt:hover{border-color:var(--red)}
 .cnv .cnx .tee{transform:scaleX(-1)}
 .cnv .cpv:hover .tee{transform:translateX(-5px)}
 .cnv .cnx:hover .tee{transform:translateX(5px) scaleX(-1)}
+
+/* honor tiles: text starts at the same spot on every tile */
+#gr .stt{align-items:start!important;padding:9px 8px 8px!important}
+@media(max-width:800px){#gr .stt{padding:7px 5px 6px 6px!important;grid-template-columns:40px minmax(0,1fr)!important;gap:7px!important}#gr .stph{width:40px!important;height:50px!important}#gr .sttx b{font-size:13.5px!important;letter-spacing:-.1px}}
+#gr .sttx{padding-top:2px}
 </style>
 
 <script>
@@ -1073,7 +1078,7 @@ function honorView(cat,dec,q){
   else if(cat==='top10'){for(const [n,pl,y,sc] of PROG.top10)E.push({y,n,f:pl+' at State',s:sc.map(v=>tpS(v[0],v[1])).join(' · ')});ttl=['Top 10 at State','Individual top-10 finishes at the IHSA State Final.']}
   else if(cat==='sub70'){for(const p of P)for(const r of p.sub70)E.push({y:r[0],n:p.name,f:tpS(r[5],r[6]!=null?r[5]-r[6]:null),s:esc(evName(r[3],r[4],r[0]))});ttl=['Sub-70 Club','Every 18-hole varsity round of 69 or better.']}
   else if(cat==='hof'){for(const [n,h] of Object.entries(HOF))E.push({y:h.y,n,f:'Class of '+h.cl,s:h.sp,hof:1});for(const [n,y] of Object.entries(HOFC))E.push({y,n,f:'Head Coach',s:'1994–2004',hof:1,coach:1});ttl=['Hall of Fame','These Redhawk golfers and coaches have been inducted into the Naperville Central Athletic Hall of Fame, honored for their achievements and the lasting mark they left on the program.']}
-  else{const R=honorRows(cat);for(const [y,l] of R)for(const x of l)E.push({y:+y,n:x.n,f:x.hm?'Honorable Mention':'',s:x.d&&!x.hm&&!/^(Qualifier|Outside|Team MVP$)/.test(x.d)?esc(x.d):'',hm:x.hm});
+  else{const R=honorRows(cat);for(const [y,l] of R)for(const x of l)E.push({y:+y,n:x.n,f:x.hm?'Honorable Mention':(cat==='ac'?'All-Conference':''),s:x.d&&!x.hm&&!/^(Qualifier|Outside|Team MVP$)/.test(x.d)?esc(x.d):'',hm:x.hm});
     if(cat==='mvp'){const m=new Map();for(const e of E){const k=e.y+e.n,o=m.get(k);if(o){if(e.s)o.s=e.s;o.f='MVP · Low Average'}else m.set(k,{...e,f:e.s?'Low Average':'Team MVP'})}E=[...m.values()]}
     ttl={ac:['All-Conference','DVC All-Conference picks.'],poy:['DVC Player of the Year',''],dvct:['DVC Tournament Champions','Individual champions of the conference tournament.'],rw:['Red & White Award',''],mvp:['Team MVP','Named team MVP, or the lowest varsity average that season.']}[cat]}
   E=E.filter(e=>inDec(e.y)&&(!q||e.n.toLowerCase().includes(q)));
@@ -1085,6 +1090,10 @@ function honorView(cat,dec,q){
   const yrs=[...G];
   return head+(yrs.length?yrs.map(([y,l],i)=>`<section class="hvyr"${i>=10?' hidden':''}><h3><a href="#s-${y}">${y}</a></h3><div class="stgrid">${l.map(e=>htile(e,0)).join('')}</div></section>`).join('')+(yrs.length>10?`<button type="button" class="hmore" onclick="this.parentNode.querySelectorAll('.hvyr[hidden]').forEach(x=>x.hidden=false);this.remove()">Show all ${yrs.length} seasons ↓</button>`:''):'<p class="sub">No golfers match.</p>');
 }
+/* tile names: shrink a long name a little so it fits on one line */
+function fitNames(){requestAnimationFrame(()=>document.querySelectorAll('#gr .stt b').forEach(b=>{b.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth+1&&f>10.5){f-=.5;b.style.setProperty('font-size',f+'px','important')}}))}
+addEventListener('resize',()=>{if(document.querySelector('#gr .stt'))fitNames()});
+document.addEventListener('click',e=>{if(e.target.closest('.hmore'))fitNames()});
 let pltr='A';
 function players(){
   const ltr=p=>last(p.name)[0].toUpperCase(),LT=[...new Set(P.map(ltr))].sort();
@@ -1102,8 +1111,8 @@ function players(){
     const gi=PGRP.findIndex(g=>g.slice(1).some(c=>c[0]===state.hon)),g=PGRP[gi<0?0:gi];app.querySelectorAll('[data-pg]').forEach((b,i)=>b.setAttribute('aria-pressed',i===(gi<0?0:gi)));
     $('#psub').hidden=g.length<3;$('#psub').innerHTML=g.length<3?'':`<div class="rseg hseg" role="group">${g.slice(1).map(c=>`<button type="button" data-hon="${c[0]}" aria-pressed="${c[0]===state.hon}">${esc(c[1])}</button>`).join('')}</div>`;
     $('#psub').querySelectorAll('[data-hon]').forEach(b=>b.onclick=()=>{state.hon=b.dataset.hon;draw()});
-    if(!idle&&(state.hon==='sti'||state.hon==='stt')){$('#gr').innerHTML=stateView(state.hon,state.dec,q);return}
-    if(!idle&&state.hon!=='all'){$('#gr').innerHTML=honorView(state.hon,state.dec,q);return}
+    if(!idle&&(state.hon==='sti'||state.hon==='stt')){$('#gr').innerHTML=stateView(state.hon,state.dec,q);fitNames();return}
+    if(!idle&&state.hon!=='all'){$('#gr').innerHTML=honorView(state.hon,state.dec,q);fitNames();return}
     $('#gr').innerHTML=(idle?`<h2>Browse by Last Name</h2><div class="ltrs" role="group" aria-label="Last name starts with">${LT.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===pltr}">${l}</button>`).join('')}</div>`:`<h2 aria-live="polite">${L.length} Golfer${L.length===1?'':'s'}</h2>`)+(L.length?`<ul class="plist">${L.map(p=>`<li><a href="#p-${esc(p.slug)}"><b>${esc(p.name)}</b><span>${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}</span>${tag(p)?`<small>${esc(tag(p))}</small>`:''}</a></li>`).join('')}</ul>`:'<p class="sub">No golfers match. Try another spelling or choose a different era or honor.</p>');
     $('#gr').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{pltr=b.dataset.l;draw();$(`[data-l="${pltr}"]`).focus()})};
   const q=$('#q');q.oninput=()=>{state.q=q.value;draw()};
