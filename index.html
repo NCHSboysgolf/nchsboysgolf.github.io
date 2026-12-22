@@ -1678,7 +1678,7 @@ function decorate(){
 }
 new MutationObserver(()=>decorate()).observe(app,{childList:true});
 window.addEventListener('hashchange',route);
-{const tb=document.createElement('button');tb.type='button';tb.className='totop';tb.setAttribute('aria-label','Back to top');tb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';tb.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(tb);window.addEventListener('scroll',()=>tb.classList.toggle('show',window.scrollY>700),{passive:true})}
+{const tb=document.createElement('button');tb.type='button';tb.className='totop';tb.setAttribute('aria-label','Back to top');tb.innerHTML='<svg class="tutee" width="16" height="34" viewBox="0 0 24 58" aria-hidden="true"><g transform="translate(24 0) rotate(90)" fill="#C8102E"><path d="M1 12 L9 9.6 H36 C43 9.6 46 7.5 49 2.6 Q50 1 52 1 H54.5 Q57 1 57 3.5 V20.5 Q57 23 54.5 23 H52 Q50 23 49 21.4 C46 16.5 43 14.4 36 14.4 H9 Z"/></g></svg>';tb.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(tb);window.addEventListener('scroll',()=>tb.classList.toggle('show',window.scrollY>700),{passive:true})}
 fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;build();route()}).catch(e=>{app.innerHTML=`<p class="band">The record book couldn't load (${esc(e.message)}). Reload the page to try again.</p>`});
 }
 </script>
