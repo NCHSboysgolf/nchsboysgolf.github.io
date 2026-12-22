@@ -756,6 +756,10 @@ function build(){
    for(const [y,R] of [...g].sort((a,b)=>a[0]-b[0])){if(TEAMST.has(y))continue;const pl=R.map(t=>t[12]).filter(v=>v!=null&&v!=='').pop(),tot=R.reduce((s,t)=>s+(+t[4]||0),0);
     TEAMST.add(y);PROG.state.push([y,pl?ord(+String(pl).replace(/\D/g,'')):'',tot?String(tot):'']);}
    const f=PROG.figs.find(x=>x[1]==='Team State Trips'),last=PROG.state[PROG.state.length-1];if(f&&g.size){f[0]=String(PROG.state.length);f[3]='Most Recent: '+(last[1]?last[1]+' in ':'')+last[0]}}
+  /* individual State qualifiers box: counted from the awards data */
+  {const I=D.A.filter(a=>a[5]&&a[5]!=='–'&&!TEAMST.has(+a[0])),f=PROG.figs.find(x=>x[1]==='State Qualifiers');
+   if(f&&I.length){const n=v=>/^T?-?\d+(st|nd|rd|th)$/.test(v)?+v.replace(/\D/g,''):9999,b=[...I].sort((x,y)=>n(x[5])-n(y[5])||x[0]-y[0])[0],r=[...I].sort((x,y)=>y[0]-x[0]||n(x[5])-n(y[5]))[0];
+    f[0]=String(I.length);if(n(b[5])<9999)f[2]=`Best: ${b[5]}, ${b[1]} ${b[0]}`;f[3]=`Most Recent: ${n(r[5])<9999?r[5]+', ':''}${r[1]} ${r[0]}`}}
   const names=D.names, pl=new Map();
   const get=n=>{if(!pl.has(n))pl.set(n,{name:n,slug:slug(n),seasons:[],aw:[],rounds:[]});return pl.get(n)};
   for(const r of D.C){const p=get(names[r[2]]);p.seasons.push({yr:r[0],lv:r[1],rd:r[3]||0,ex:r[4]||0,ct:r[5]||0,first:r[6]||0,n9:r[7]||0,s9:r[8]||0,p9:r[9],l9:r[10],n18:r[11]||0,s18:r[12]||0,p18:r[13],l18:r[14]})}
