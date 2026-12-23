@@ -1403,7 +1403,7 @@ function seasonStory(y,s,golf,A){
   for(let i=0;i<out.length;i++){
     if(subj&&out[i].startsWith(subj+'’s '))out[i]='His '+out[i].slice(subj.length+3);
     else if(subj&&out[i].startsWith(subj+' ')&&!out[i].startsWith(subj+','))out[i]='He '+out[i].slice(subj.length+1);
-    else if(!/^(He|His) /.test(out[i])){const m=out[i].match(/^([A-Z][\w.’'-]+ [A-Z][\w.’'-]+)(’s)? (?!Redhawks)/);subj=m&&!/^(The|In|They|Team) /.test(out[i])?m[1]:''}}
+    else if(!/^(He|His) /.test(out[i])){const m=out[i].match(/^([A-Z][\w.’'-]+ [A-Z][\w.’'-]+)(’s)? (?!Redhawks)/);subj=m&&!/^(The|In|They|Team) /.test(out[i])&&!out[i].startsWith(m[1]+' and ')&&!out[i].startsWith(m[1]+', ')?m[1]:''}}
   return out.length>1||s.rec?out.join(' '):'';
 }
 
