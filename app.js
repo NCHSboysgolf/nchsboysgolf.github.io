@@ -1,7 +1,7 @@
 
 {
 const app=document.getElementById('app');
-const SITE_UPDATED='December 21, 2026';
+const SITE_UPDATED='December 23, 2026';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const tp=(v,d=0)=>v==null||isNaN(v)?'–':(Math.abs(v)<0.005?'E':(v>0?'+':'−')+Math.abs(v).toFixed(d));
