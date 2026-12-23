@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Naperville Central Boys Golf · History &amp; Records</title>
 <meta name="description" content="Naperville Central Boys Golf history and records since 1956: every season, the all-time Record Book, player stats, individual honors, State history, the Hall of Fame and media.">
@@ -820,6 +821,24 @@ const sk=(sc,d)=>d==null||d>-1?esc(sc):`<span class="sk${d<=-3?' cc':''}" title=
 const f2=v=>v==null?'–':v.toFixed(2);
 const LV=['Varsity','JV'];
 let D=null,P=[],bySlug={};
+/* ---------- real page addresses (/golfers/name/ etc.) instead of #hash links ---------- */
+const RT=/^(home|records|players|seasons|media|honors|p-|s-\d|c-)/;
+const h2p=h=>{h=String(h).replace(/^#/,'');let m;if(!h||h==='home')return '/';
+  if(m=h.match(/^p-(.+)/))return '/golfers/'+m[1]+'/';if(m=h.match(/^s-(\d+)-clips$/))return '/seasons/'+m[1]+'/clips/';
+  if(m=h.match(/^s-(\d+)/))return '/seasons/'+m[1]+'/';if(m=h.match(/^c-(.+)/))return '/coaches/'+m[1]+'/';
+  if(m=h.match(/^(players|media)-(.+)/))return '/'+m[1]+'/'+m[2]+'/';return '/'+h+'/'};
+const p2h=p=>{const s=decodeURIComponent(p).replace(/index\.html$/,'').replace(/^\/+|\/+$/g,'').split('/');if(!s[0])return '';
+  if(s[0]==='golfers'&&s[1])return 'p-'+s[1];if(s[0]==='seasons'&&s[1])return 's-'+s[1]+(s[2]==='clips'?'-clips':'');if(s[0]==='coaches'&&s[1])return 'c-'+s[1];
+  if((s[0]==='players'||s[0]==='media')&&s[1])return s[0]+'-'+s[1];return s[0]};
+const curH=()=>p2h(location.pathname)||'home';
+const nav=(h,rep)=>{if(String(h).startsWith('/'))h=p2h(h)||'home';const u=h2p(h);if(rep)history.replaceState(null,'',u);else if(location.pathname!==u||location.hash)history.pushState(null,'',u);route()};
+{const x=location.hash.slice(1);if(x&&RT.test(x))history.replaceState(null,'',h2p(x))}
+const isPg=x=>/^\/(?!assets\/|clips\/|data\.json)/.test(x);
+const fixLinks=r=>{for(const a of (r||document).querySelectorAll('a[href^="#"]')){const x=a.getAttribute('href').slice(1);if(x&&RT.test(x))a.setAttribute('href',h2p(x))}};
+new MutationObserver(()=>fixLinks()).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href]');if(!a||a.target==='_blank')return;const x=a.getAttribute('href');
+  if(x.startsWith('#')){const y=x.slice(1);e.preventDefault();if(y&&RT.test(y))nav(y);else{const t=y&&document.getElementById(y);if(t){const hd=document.querySelector('header');window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(hd?hd.offsetHeight:0),behavior:'smooth'})}}}
+  else if(isPg(x)){e.preventDefault();nav(x)}});
 const state={lv:0,cat:'r18',yr:'all',q:'',dec:'all',hon:'all'};
 
 /* ---------- static program facts (History & Records file, Program Records tab, through 2026) ---------- */
@@ -1138,7 +1157,7 @@ function players(){
   const tag=p=>[MEMORIAL.has(p.name)?'In Loving Memory':'',HOF[p.name]?'Hall of Fame':'',p.nAC?`All-Conference${p.nAC>1?' ×'+p.nAC:''}`:'',...stLabs(p,1),p.poy?'DVC Player of the Year':'',p.sub70.length?'Sub-70 Club':''].filter(Boolean).join(' · ');
   const draw=()=>{const q=state.q.trim().toLowerCase(),idle=!q&&state.dec==='all'&&state.hon==='all';$('#mslot').hidden=!idle;fitArch();if(document.fonts)document.fonts.ready.then(fitArch);
     const L=P.filter(p=>idle?ltr(p)===pltr:(!q||p.name.toLowerCase().includes(q))&&(state.dec==='all'||(state.dec==='1950'?p.y0<1970:(p.y1>=+state.dec&&p.y0<=+state.dec+9)))&&(state.hon==='all'||(state.hon==='ac'&&p.nAC)||(state.hon==='sti'&&p.stI)||(state.hon==='stt'&&p.stT)||(state.hon==='poy'&&p.poy)));
-    try{history.replaceState(null,'','#players'+(state.hon!=='all'?'-'+state.hon:''))}catch(e){}
+    try{history.replaceState(null,'',h2p('players'+(state.hon!=='all'?'-'+state.hon:'')))}catch(e){}
     const gi=PGRP.findIndex(g=>g.slice(1).some(c=>c[0]===state.hon)),g=PGRP[gi<0?0:gi];app.querySelectorAll('[data-pg]').forEach((b,i)=>b.setAttribute('aria-pressed',i===(gi<0?0:gi)));
     $('#psub').hidden=g.length<3;$('#psub').innerHTML=g.length<3?'':`<div class="rseg hseg" role="group">${g.slice(1).map(c=>`<button type="button" data-hon="${c[0]}" aria-pressed="${c[0]===state.hon}">${esc(c[1])}</button>`).join('')}</div>`;
     $('#psub').querySelectorAll('[data-hon]').forEach(b=>b.onclick=()=>{state.hon=b.dataset.hon;draw()});
@@ -1291,7 +1310,7 @@ function heroSearch(){const q=document.getElementById('hq'),box=document.getElem
  q.addEventListener('input',show);
  q.addEventListener('keydown',e=>{if(box.hidden||!hits.length)return;const as=box.querySelectorAll('a');
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();as[sel].classList.remove('on');sel=(sel+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;as[sel].classList.add('on')}
-  else if(e.key==='Enter'){e.preventDefault();location.hash='p-'+hits[sel].slug}});
+  else if(e.key==='Enter'){e.preventDefault();nav('p-'+hits[sel].slug)}});
  document.addEventListener('click',e=>{if(!e.target.closest('.hsbox'))box.hidden=true});}
 /* dual record: 9-hole duals only, same rule as the History sheet */
 const isDual=t=>(+t[3]===9||(t[0]>=1961&&t[0]<=1970&&t[7]==='Dual'))&&t[7]!=='Match Play'&&t[7]!=='Quad'&&(t[9]!==''||t[10]!==''||t[11]!=='');
@@ -1602,12 +1621,12 @@ ${gl.length?`<section class="band sbody"><div class="wrap"><h2>Standout Golfers<
 let toCoaches=0;
 
 function route(){
-  if(!D)return;const h=(location.hash||'#home').slice(1);if(h.startsWith('honors')){const sb=h.slice(7);location.replace('#players-'+(!sb?'ac':sb==='st'?'sti':sb));return}
+  if(!D)return;const h=curH();if(h.startsWith('honors')){const sb=h.slice(7);nav('players-'+(!sb?'ac':sb==='st'?'sti':sb),1);return}
   const r=h.startsWith('c-')?'home':h.startsWith('p-')||h.startsWith('players')?'players':h.startsWith('s-')?'seasons':h.startsWith('media')?'media':(h.startsWith('honors')?'honors':['records','players','seasons','honors'].includes(h)?h:'home');
   document.querySelectorAll('.nav [data-r]').forEach(a=>{if(a.dataset.r===r){a.setAttribute('aria-current','page');const n=a.parentNode;n.scrollLeft+=a.getBoundingClientRect().left-n.getBoundingClientRect().left-(n.clientWidth-a.offsetWidth)/2}else a.removeAttribute('aria-current')});
   if(h.startsWith('p-'))player(bySlug[h.slice(2)]);else if(h.startsWith('c-'))coachPage(h.slice(2));else if(h.startsWith('s-'))season(parseInt(h.slice(2)));else if(h==='seasons')seasons();else if(h.startsWith('media'))mediaPage(h.slice(6));else if(h==='records')records();else if(h.startsWith('players')){const sb=h.slice(8);if(sb&&PGRP.some(g=>g.slice(1).some(x=>x[0]===sb))){state.hon=sb;state.q='';state.dec='all'}players()}else home();if(app.querySelector('.hg')){fitArch();if(document.fonts)document.fonts.ready.then(fitArch)}
-  window.scrollTo(0,0);if(h==='home'&&toCoaches){const q=document.getElementById('coaches');if(q)window.scrollTo(0,q.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight)}toCoaches=0;if(/^s-\d+-clips$/.test(h)){const j=()=>{const q=document.getElementById('sclip');if(q&&location.hash==='#'+h)window.scrollTo(0,q.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight)};j();setTimeout(j,350);setTimeout(j,1000)}
-  const T='Redhawk Boys Golf';const pl=h.startsWith('p-')?bySlug[h.slice(2)]:h.startsWith('c-')?(x=>x&&{name:'Coach '+x[0]})(PROG.coaches.find(c=>slug(c[0])===h.slice(2))):null;document.title=pl?pl.name+' · '+T:h.startsWith('s-')?parseInt(h.slice(2))+' Season · '+T:{records:'Record Book',players:'Players & Honors',seasons:'Seasons'}[h.startsWith('players')?'players':h]?{records:'Record Book',players:'Players & Honors',seasons:'Seasons'}[h.startsWith('players')?'players':h]+' · '+T:h.startsWith('media')?'Media · '+T:'Naperville Central Boys Golf · History & Records';
+  window.scrollTo(0,0);if(h==='home'&&toCoaches){const q=document.getElementById('coaches');if(q)window.scrollTo(0,q.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight)}toCoaches=0;if(/^s-\d+-clips$/.test(h)){const j=()=>{const q=document.getElementById('sclip');if(q&&curH()===h)window.scrollTo(0,q.getBoundingClientRect().top+scrollY-(document.querySelector('header')||{offsetHeight:0}).offsetHeight)};j();setTimeout(j,350);setTimeout(j,1000)}
+  const T='Naperville Central Boys Golf';const pl=h.startsWith('p-')?bySlug[h.slice(2)]:h.startsWith('c-')?(x=>x&&{name:'Coach '+x[0]})(PROG.coaches.find(c=>slug(c[0])===h.slice(2))):null;document.title=pl?pl.name+' · '+T:h.startsWith('s-')?parseInt(h.slice(2))+' Season · '+T:{records:'Record Book',players:'Players & Honors',seasons:'Seasons'}[h.startsWith('players')?'players':h]?{records:'Record Book',players:'Players & Honors',seasons:'Seasons'}[h.startsWith('players')?'players':h]+' · '+T:h.startsWith('media')?'Media · '+T:'Naperville Central Boys Golf · History & Records';
 }
 
 /* ---------- red page headers on list pages ---------- */
@@ -1660,7 +1679,7 @@ function tripPop(){const tl=document.querySelector('.tl');if(!tl||tl.dataset.on)
   const mv=e=>{if(pop.contains(e.target))return;const t=e.pointerType==='touch';if(t&&!line(e)&&!cur)return;show(line(e)||t?near(e,t?40:22):null);tl.style.cursor=cur?'pointer':''};
   tl.addEventListener('pointermove',mv);tl.addEventListener('pointerdown',e=>{tl.dataset.t=e.pointerType;mv(e)});
   tl.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')show(null)});
-  tl.addEventListener('click',e=>{if(pop.contains(e.target))return;if(e.detail===0)return;e.preventDefault();if(tl.dataset.t!=='touch'&&cur&&line(e))location.hash=cur.getAttribute('href')});
+  tl.addEventListener('click',e=>{if(pop.contains(e.target))return;if(e.detail===0)return;e.preventDefault();if(tl.dataset.t!=='touch'&&cur&&line(e))nav(cur.getAttribute('href'))});
   dots.forEach(d=>{d.addEventListener('focus',()=>{if(d.matches(':focus-visible'))show(d)});d.addEventListener('blur',()=>{if(cur===d)show(null)})})}
 document.addEventListener('pointerdown',e=>{const t=document.querySelector('.tl');if(t&&t.hidePop&&!t.contains(e.target))t.hidePop()});
 /* phones: keep these headings on one line */
@@ -1693,9 +1712,9 @@ function decorate(){
   const h1=app.querySelector('h1.pt');if(h1&&!h1.closest('.phead')){const sub=h1.nextElementSibling&&h1.nextElementSibling.matches('p.sub')?h1.nextElementSibling:null;const sec=document.createElement('section');sec.className='band phead';const w=document.createElement('div');w.className='wrap';w.append(h1);if(sub)w.append(sub);sec.append(w);app.prepend(sec)}
 }
 new MutationObserver(()=>decorate()).observe(app,{childList:true});
-window.addEventListener('hashchange',route);
+window.addEventListener('popstate',route);window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x&&RT.test(x))nav(x,1)});
 {const tb=document.createElement('button');tb.type='button';tb.className='totop';tb.setAttribute('aria-label','Back to top');tb.innerHTML='<svg class="tutee" width="16" height="34" viewBox="0 0 24 58" aria-hidden="true"><g transform="translate(24 0) rotate(90)" fill="#C8102E"><path d="M1 12 L9 9.6 H36 C43 9.6 46 7.5 49 2.6 Q50 1 52 1 H54.5 Q57 1 57 3.5 V20.5 Q57 23 54.5 23 H52 Q50 23 49 21.4 C46 16.5 43 14.4 36 14.4 H9 Z"/></g></svg>';tb.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(tb);window.addEventListener('scroll',()=>tb.classList.toggle('show',window.scrollY>700),{passive:true})}
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;build();route()}).catch(e=>{app.innerHTML=`<p class="band">The record book couldn't load (${esc(e.message)}). Reload the page to try again.</p>`});
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;build();window.__site={P,bySlug,PROG,PGRP,slug,HOF,D};route()}).catch(e=>{app.innerHTML=`<p class="band">The record book couldn't load (${esc(e.message)}). Reload the page to try again.</p>`});
 }
 </script>
 <script>
