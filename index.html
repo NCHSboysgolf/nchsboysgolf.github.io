@@ -1351,7 +1351,7 @@ function seasonStory(y,s,golf,A){
   /* postseason */
   const tt=ty=>s.ts.find(t=>t[7]===ty&&t[1]===0),rg=tt(y<1982?'District':'Regional')||tt('Regional')||tt('District'),sc=tt('Sectional'),stR=PROG.state.find(x=>x[0]===y);
   const nmR=y<1982?'District':'Regional',P=[];
-  const pl=(t,nm)=>{if(!t)return '';const p=+t[12];return p===1?`won the ${nm}${t[4]?` with a ${t[4]}`:''}`:p?`finished ${ord(p)} at the ${nm}${t[4]?` with a ${t[4]}`:''}`:''};
+  const pl=(t,nm)=>{if(!t)return '';const p=+t[12];if(t[15])return `finished ${t[15]} at the ${nm}${t[4]?` with a ${t[4]}`:''}${t[16]?(/5th card/i.test(t[16])?', losing the tiebreaker on the 5th card':` (${t[16]})`):''}`;return p===1?`won the ${nm}${t[4]?` with a ${t[4]}`:''}`:p?`finished ${ord(p)} at the ${nm}${t[4]?` with a ${t[4]}`:''}`:''};
   if(REGT.includes(y)&&!(rg&&+rg[12]))P.push(`won the ${nmR}`);else if(rg)P.push(pl(rg,nmR));
   if(SECT.includes(y)&&!(sc&&+sc[12]))P.push('won the Sectional');else if(sc)P.push(pl(sc,'Sectional'));
   if(stR)P.push(`placed ${stR[1]} at State with a team total of ${stR[2]}`);
@@ -1393,7 +1393,7 @@ F:'Boys golf’s first fall season turned into the best in program history. The 
 function season(y){
   if(!(y>=1956&&y<=2026)){app.innerHTML=`<section class="band"><div class="wrap"><h1>Season not found</h1><p><a href="#seasons">Back to all seasons</a></p></div></section>`;return}
   const s=seasonInfo(y);
-  const result=t=>{const W=+t[9]||0,L=+t[10]||0,T=+t[11]||0;if(W+L+T>1)return `${W}–${L}${T?'–'+T:''} Record`;if(t[9]==='1')return `W ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[10]==='1')return `L ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[11]==='1')return `T ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[7]==='Dual'&&t[4]!=null&&t[8]!=null&&t[8]!==''){const a=+t[4],b=+t[8];return `${a<b?'W':a>b?'L':'T'} ${a}–${b}`}if(t[12]!=null)return ord(t[12])+(t[13]?' of '+t[13]:'');return ''};
+  const result=t=>{const W=+t[9]||0,L=+t[10]||0,T=+t[11]||0;if(W+L+T>1)return `${W}–${L}${T?'–'+T:''} Record`;if(t[9]==='1')return `W ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[10]==='1')return `L ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[11]==='1')return `T ${t[4]??''}${t[8]!=null?'–'+t[8]:''}`;if(t[7]==='Dual'&&t[4]!=null&&t[8]!=null&&t[8]!==''){const a=+t[4],b=+t[8];return `${a<b?'W':a>b?'L':'T'} ${a}–${b}`}if(t[12]!=null)return (t[15]||ord(t[12]))+(t[13]?' of '+t[13]:'')+(t[16]?' ('+t[16]+')':'');return ''};
   const resTxt=t=>{const r=result(t);if(/^[WLT] /.test(r))return r.trim();const sc=t[4]!=null&&t[4]!==''?String(t[4]):'';return [sc,r].filter(Boolean).join(' · ')||'–'};
   const statsOf=(ts,o={})=>{
     const sum=(f,k)=>ts.filter(f).reduce((a,t)=>a+(+t[k]||0),0);const dual=isDual;
