@@ -111,8 +111,7 @@ for g in S['P']:
     if c.get('l18'):stats.append(f"low 18 of {c['l18']}")
     elif c.get('l9'):stats.append(f"low 9 of {c['l9']}")
     d=f"{g['name']} played varsity golf for Naperville Central ({span})."+(' '+'; '.join(parts)+'.' if parts else '')+(f" Career: {', '.join(stats)}." if stats else '')+' Season-by-season stats, honors and every round.'
-    img=f"assets/heads/{g['slug']}.jpg" if S['HS'].get(g['slug']) and os.path.exists(f"assets/heads/{g['slug']}.jpg") else None
-    page(f"/golfers/{g['slug']}/",f"{g['name']} · {T}",cut(d,320),h1=g['name'],image=img);urls.append((f"/golfers/{g['slug']}/",0.6))
+    page(f"/golfers/{g['slug']}/",f"{g['name']} · {T}",cut(d,320),h1=g['name']);urls.append((f"/golfers/{g['slug']}/",0.6))
 open('404.html','w',encoding='utf-8').write(page('','Page not found · '+T,'Naperville Central boys golf history and records.',noindex=True))
 today=datetime.date.today().isoformat()
 open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod><priority>{pr}</priority></url>\n' for u,pr in urls)+'</urlset>\n')
