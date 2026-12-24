@@ -385,6 +385,7 @@ function rkThenNow(p,cat,pick){
 const rkS=o=>(o.tie?'T-':'')+ord(o.n);
 function thenTag(p,cat,pick){const r=rkThenNow(p,cat,pick);if(!r||r.Y>=LAST||r.now.n>25||r.then.n>=r.now.n)return '';return r.then.n===1?`${r.then.tie?'Tied for Best':'Best'} When He Finished`:`${rkS(r.then)} When He Finished`}
 const SUM26=new Set(['Graeme Cavanagh','Christian Hay','Ryan Kong','Andrew Rosenfeld','Ethan Lubek']);
+const MED=(ks,y)=>ks.length===1?`was the ${y?y+' ':''}${ks[0]} Medalist`:`was Medalist at ${ks.length===2?'both ':''}the ${y?y+' ':''}${ks.slice(0,-1).join(', ')} and ${ks[ks.length-1]}`;
 function careerShort(p){
   if((p.y1>=LAST||(p.seasons||[]).some(s=>s.yr>=LAST))&&!SUM26.has(p.name)&&(D.GY||{})[p.name]!==LAST+1)return '';
   const stats=p.seasons.some(s=>s.rd>0),allH=p.aw.flatMap(honors);if(!stats&&!allH.length)return '';
@@ -418,10 +419,10 @@ function careerShort(p){
     else it(2,'was an Individual State Qualifier',`was an Individual State Qualifier in ${sqY}`,sq[0][0],{sq:1})}
   {const tY=p.aw.filter(a=>a.st&&TEAMST.has(+a.yr)).map(a=>+a.yr).sort((a,b)=>a-b);if(sq.length&&tY.length&&I.some(b=>/Individual State Qualifier/.test(b.t))){const x=`also went to State with the team in ${andL(tY.map(String))}, making him a ${nw(sq.length+tY.length)}-time State Qualifier`;it(2.5,x,x)}}
   if(ti.length&&(star||I.length<2)){
-    if(star){const one_={};for(const k of ti){const ys=by[k+' Champion'].map(x=>+x[0]);if(ys.length>1){ys.forEach(y=>said.add(k+y));it(3,`won the ${k} ${times(ys.length)} individually`,`won the ${k} ${times(ys.length)} (${yrsL(ys)}) individually`)}else(one_[ys[0]]=one_[ys[0]]||[]).push(k)}
-      for(const y of Object.keys(one_).sort()){one_[y].forEach(k=>said.add(k+y));it(3,`won the ${andL(one_[y])} individually`,`won the ${y} ${andL(one_[y])} individually`,y)}}
-    else if(ti.length>1||by[ti[0]+' Champion'].length>1){const x=`won individual ${andL(ti)} titles`;it(3,x,x)}
-    else it(3,`won the ${ti[0]} individually`,`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`,by[ti[0]+' Champion'][0][0])}
+    if(star){const one_={};for(const k of ti){const ys=by[k+' Champion'].map(x=>+x[0]);if(ys.length>1){ys.forEach(y=>said.add(k+y));it(3,`was the ${k} Medalist ${times(ys.length)}`,`was the ${k} Medalist ${times(ys.length)} (${yrsL(ys)})`)}else(one_[ys[0]]=one_[ys[0]]||[]).push(k)}
+      for(const y of Object.keys(one_).sort()){one_[y].forEach(k=>said.add(k+y));it(3,MED(one_[y]),MED(one_[y],y),y)}}
+    else if(ti.length>1||by[ti[0]+' Champion'].length>1){const x=ti.length>1?`was a ${andL(ti)} Medalist`:`was the ${ti[0]} Medalist ${times(by[ti[0]+' Champion'].length)}`;it(3,x,x)}
+    else it(3,MED([ti[0]]),`was the ${ti[0]} Medalist in ${by[ti[0]+' Champion'][0][0]}`,by[ti[0]+' Champion'][0][0])}
   if(ac.length&&(star||I.length<2))ac.length>1?it(4,`earned All-Conference honors ${times(ac.length)}`,`earned All-Conference honors ${times(ac.length)}`):it(4,'earned All-Conference honors',`earned All-Conference honors in ${ac[0][0]}`,ac[0][0]);
   if(mv&&(star||I.length<1))mv.length>1?it(5,`was named Team MVP ${times(mv.length)}`,`was named Team MVP ${times(mv.length)} (${yrsL(mv.map(x=>x[0]))})`):it(5,'was named Team MVP',`was named Team MVP in ${mv[0][0]}`,mv[0][0]);
   if(rw){const y=Math.max(...rw.map(x=>+x[0]));it(6,'received the Red & White Award',`received the Red & White Award in ${y}`,y)}
@@ -434,7 +435,7 @@ function careerShort(p){
       const hn=['DVC Tournament','District','Regional','Sectional'].filter(k=>h.includes(k+' Champion')&&!said.has(k+yr));
       const r2c=ranks.find(r=>r!==ranks[0]&&r.c[0]!==ranks[0].c[0]&&r.now.n<=10),isRank=[ranks[0],r2c].some(r=>r&&r.c[0]==='s'&&+String(r.mine.yr).slice(-4)===yr);
       if(!isRank)it(0,`averaged ${S.val} for ${hz} holes`,'',yr,{bs:1});
-      if(hn.length)it(3,hn.length===1?`won the ${hn[0]}`:`won the ${andL(hn)} titles`,'',yr,{bs:1});
+      if(hn.length)it(3,MED(hn),'',yr,{bs:1});
       const sf=h.map(x=>(x.match(/^State (?:Qualifier|Team) \((.+)\)$/)||[])[1]).find(x=>x&&/^T?-?\d/.test(x));if(sf&&!said.has('st'+yr))it(2.2,`finished ${sf} at State`,'',yr,{bs:1})}}
   /* the season with the most to say gets one sentence, so its year is written once */
   const cnt={};I.forEach(x=>{if(x.y)cnt[x.y]=(cnt[x.y]||0)+1});
@@ -614,7 +615,7 @@ function seasonStory(y,s,golf,A){
   const ind=[];
   for(const x of R){const t=x.h.filter(h=>/^(DVC Tournament|Regional|Sectional|District) Champion$/.test(h)).map(h=>h.replace(' Champion',''));const st=!stR&&x.a[5]?x.a[5]:'';
     if(!t.length&&!st)continue;const fin=/^T?-?\d/.test(st)?st:'';
-    ind.push(`${x.n} ${t.length?`won the ${andL2(t)} individually`:''}${t.length&&st?' and ':''}${st?`advanced to State${t.length?'':' as an individual'}${fin?`, finishing ${fin}`:''}`:''}.`)}
+    ind.push(`${x.n} ${t.length?MED(t):''}${t.length&&st?(t.length>1?', and ':' and '):''}${st?`advanced to State${t.length?'':' as an individual'}${fin?`, finishing ${fin}`:''}`:''}.`)}
   out.push(...ind);
   /* leader and low round */
   const live=golf.map(p=>({p,z:p.seasons.find(z=>z.yr===y)})).filter(o=>o.z&&o.z.rd);
