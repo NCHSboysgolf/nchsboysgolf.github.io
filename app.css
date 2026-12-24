@@ -37,6 +37,11 @@ button,select,input{font:inherit;font-size:16px}
 .hh{display:table;text-align:center}
 .tile .rkb{display:block;width:fit-content;margin-top:6px;font-style:normal;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--red);border-radius:4px;padding:3px 8px}
 
+.figsum{margin:-6px 0 10px;font-size:18px;font-weight:600;color:var(--ink)}
+.figkey{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 6px;font-size:14px;color:var(--mute)}
+.figkey i{font-style:normal;white-space:nowrap;display:inline-flex;align-items:center;gap:8px}.figkey span{display:inline-block;width:22px;height:0;border-top:3px solid var(--red)}
+.figkey .k2{border-top:2px solid #9a9a9a}.figkey .k4{border-top:2px dotted var(--red)}.figkey .k3{border-top:2px dashed var(--mute)}
+
 
 .nav{position:sticky;top:0;z-index:5;background:#0d0d0d;color:#fff;padding:8px max(5vw,16px)}
 .nav .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}

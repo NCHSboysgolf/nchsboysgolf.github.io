@@ -475,18 +475,24 @@ function player(p){
   const cnt=k=>p.rounds.filter(r=>r[0]+'|'+r[1]===k).length;
   app.innerHTML=`<section class="rhero pl"><div class="wrap"><div><a class="back" href="#players">All Players</a><div class="hsw"><div class="hsb">${hs?`<a class="hsp" href="#s-${hs}" aria-label="See the ${hs} season"><img src="assets/heads/${p.slug}.jpg" alt="${esc(p.name)} in the ${hs} team photo"></a><p>From the Team Yearbook Photo</p>`:`<div class="hsp blank">${headBlank()}</div><p>Photo Not Available</p>`}</div><div><h1>${esc(p.name)}</h1><p>Varsity ${yrsT}</p></div></div>${hon.length?`<p class="phn">${hon.map(esc).join(' · ')}</p>`:''}${mem&&hasStats?'<p class="phn">In Loving Memory</p>':''}${HOF[p.name]?(h=>`<div class="phof">${hofMedal}<p><b>Athletic Hall of Fame</b><br>Inducted ${h.y} · ${esc(h.sp)} · Class of ${h.cl}</p></div>`)(HOF[p.name]):''}</div>${side}</div></section>
 ${(t=>t?`<section class="band sbody pstory"><div class="wrap"><h2>Career Summary</h2><p>${esc(t)}</p></div></section>`:'')(careerShort(p))}
-${seaB||honB?`<section class="band sbody"><div class="wrap"><div class="${seaB&&honB?'rlow':'rlow one'}">${seaB}${honB}</div>${hasStats&&multi?'<h2 class="pch">Scoring Average by Season</h2><div class="fig" id="fig"><svg></svg></div>':''}</div></section>`:''}
+${seaB||honB?`<section class="band sbody"><div class="wrap"><div class="${seaB&&honB?'rlow':'rlow one'}">${seaB}${honB}</div>${hasStats&&multi?`<h2 class="pch">Scoring Average by Season</h2><p class="figkey"><i><span class="k1"></span>${esc(p.name.split(' ')[0])}’s Average</i><i><span class="k2"></span>Varsity Team Average</i><i><span class="k3"></span>Par</i></p><div class="fig" id="fig"><svg></svg></div>`:''}</div></section>`:''}
 ${rdByYr.length?`<section class="band sbody alt"><div class="wrap"><h2>Every Round</h2><p class="sub">Under-par rounds are circled, like on a scorecard. A double circle is 3 or more under.${p.rounds.some(r=>r[7]&&!MPBC.test(evName(r[3],r[4],r[0])))?' Exhibition rounds (EXH) count toward his averages but not program records.':''}${p.rounds.some(r=>MPBC.test(evName(r[3],r[4],r[0])))?' Match Play, Baldwin Cup and Scramble rounds don’t count toward averages or records.':''}</p>${rdByYr.length>1?`<div class="ltrs ryrs" role="group" aria-label="Season">${rdByYr.map((k,i)=>`<button type="button" data-ry="${k}" aria-pressed="${!i}">${k.split('|')[0]}</button>`).join('')}</div>`:''}<p class="ryc" id="ryc"></p><div id="ryo"></div></div></section>`:''}`+footer();
   if(rdByYr.length){const sh=k=>{document.getElementById('ryc').textContent=`${k.split('|')[0]} · ${cnt(k)} Round${cnt(k)===1?'':'s'}`;document.getElementById('ryo').innerHTML=rounds(k);app.querySelectorAll('[data-ry]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ry===k))};app.querySelectorAll('[data-ry]').forEach(b=>b.onclick=()=>sh(b.dataset.ry));sh(rdByYr[0])}
   if(hasStats&&multi){const fig=document.getElementById('fig'),s=fig.querySelector('svg');
     const pts=h=>p.seasons.filter(x=>x['n'+h]).map(x=>({yr:x.yr,lv:x.lv,v:x['s'+h]/x['n'+h]}));
+    const team=(h,y)=>{const r=D.C.filter(c=>c[0]===y&&c[1]===0),k=h===9?7:11,n=r.reduce((a,c)=>a+(c[k]||0),0);return n?r.reduce((a,c)=>a+(c[k+1]||0),0)/n:null};
+    const parOf=h=>{const s=p.seasons.filter(x=>x.lv===0&&x['n'+h]&&x['p'+h]),n=s.reduce((a,x)=>a+x['n'+h],0);return n?Math.round(s.reduce((a,x)=>a+x['p'+h],0)/n):h*4};
     const draw=()=>{const W=s.clientWidth,H=s.clientHeight,narrow=W<520;const ys=[...new Set(p.seasons.map(x=>x.yr))].sort((a,b)=>a-b);
       const half=narrow?W:W/2-14,PH=narrow?H/2:H,panels=narrow?[[9,0,0],[18,0,H/2]]:[[9,0,0],[18,W/2+14,0]];let out='';
       for(const [h,x0,y0] of panels){const ps=pts(h);out+=`<text x="${x0+4}" y="${y0+16}" style="font-weight:700">${h}-Hole Average</text>`;if(!ps.length){out+=`<text x="${x0+4}" y="${y0+48}" style="fill:var(--mute)">No ${h}-hole rounds</text>`;continue}
-        const vs=ps.map(q=>q.v),lo=Math.floor(Math.min(...vs))-1,hi=Math.ceil(Math.max(...vs))+1,top=y0+34,bot=y0+PH-30,px=i=>x0+24+(ys.length<2?(half-48)/2:i*(half-48)/(ys.length-1)),py=v=>bot-(v-lo)/(hi-lo)*(bot-top);
+        const tm=ys.map(y=>({y,v:team(h,y)})).filter(t=>t.v!=null&&ps.some(z=>z.yr===t.y&&z.lv===0)),par=parOf(h);
+        const vs=[...ps.map(q=>q.v),...tm.map(t=>t.v),par],lo=Math.min(par-(h===9?2:4),Math.floor(Math.min(...vs))-1),hi=Math.max(par+(h===9?8:16),Math.ceil(Math.max(...vs))+1),top=y0+34,bot=y0+PH-30,px=i=>x0+24+(ys.length<2?(half-48)/2:i*(half-48)/(ys.length-1)),py=v=>bot-(v-lo)/(hi-lo)*(bot-top);
         out+=`<line x1="${x0}" x2="${x0+half}" y1="${bot+8}" y2="${bot+8}" stroke="var(--line)"/>`;
+        out+=`<line x1="${x0}" x2="${x0+half}" y1="${py(par)}" y2="${py(par)}" stroke="var(--mute)" stroke-dasharray="5 5" opacity=".7"/><text x="${x0+2}" y="${py(par)+15}" style="fill:var(--mute);font-size:12px">Par ${par}</text>`;
+        if(tm.length>1)out+=`<polyline fill="none" stroke="#9a9a9a" stroke-width="2" points="${tm.map(t=>px(ys.indexOf(t.y))+','+py(t.v)).join(' ')}"/>`;
+        for(const t of tm)out+=`<circle cx="${px(ys.indexOf(t.y))}" cy="${py(t.v)}" r="3.5" fill="#9a9a9a"><title>${t.y} team average ${t.v.toFixed(2)}</title></circle>`;
         for(const lv of [1,0]){const q=ps.filter(z=>z.lv===lv);if(q.length>1)out+=`<polyline fill="none" stroke="${lv?'var(--mute)':'var(--red)'}" stroke-width="2.5" points="${q.map(z=>px(ys.indexOf(z.yr))+','+py(z.v)).join(' ')}"/>`}
-        for(const z of ps){const X=px(ys.indexOf(z.yr)),Y=py(z.v);out+=`<circle cx="${X}" cy="${Y}" r="6" fill="${z.lv?'var(--bg)':'var(--red)'}" stroke="var(--red)" stroke-width="2.5"/><text x="${X}" y="${Y-12}" text-anchor="middle">${z.v.toFixed(1)}</text>`}
+        for(const z of ps){const X=px(ys.indexOf(z.yr)),Y=py(z.v),tt=tm.find(t=>t.y===z.yr),LY=tt&&py(tt.v)<Y&&Y-py(tt.v)<26?Y+24:Y-12;out+=`<circle cx="${X}" cy="${Y}" r="6" fill="${z.lv?'var(--bg)':'var(--red)'}" stroke="var(--red)" stroke-width="2.5"/><text x="${X}" y="${LY}" text-anchor="middle" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round">${z.v.toFixed(1)}</text>`}
         ys.forEach((y,i)=>{if(narrow&&ys.length>6&&i%2)return;out+=`<text x="${px(i)}" y="${y0+PH-8}" text-anchor="middle" style="fill:var(--mute)">${y}</text>`})}
       s.innerHTML=out};
     ro?.disconnect();ro=new ResizeObserver(draw);ro.observe(s);
@@ -496,6 +502,10 @@ ${rdByYr.length?`<section class="band sbody alt"><div class="wrap"><h2>Every Rou
 
 /* ---------- seasons ---------- */
 const COACH=[[1956,1961,'Donald Miller'],[1962,1982,'Cal Grosshuesch'],[1983,1993,'Jim Caudill'],[1994,2004,'Bob Sterr'],[2005,2026,'Barry Baldwin'],[2027,9999,'Brad Neubauer']];
+function trendLine(p){const s=p.seasons.filter(x=>x.lv===0).sort((a,b)=>a.yr-b.yr),bits=[];
+  for(const h of [9,18]){const q=s.filter(x=>x['n'+h]);if(q.length<2)continue;const d=q[q.length-1]['s'+h]/q[q.length-1]['n'+h]-q[0]['s'+h]/q[0]['n'+h],per=bits.length?`per ${h}`:`strokes per ${h} holes`;
+    bits.push(Math.abs(d)<0.005?`even ${bits.length?'per '+h:'per '+h+' holes'}`:`${d<0?'down':'up'} ${Math.abs(d).toFixed(2)} ${per}`)}
+  if(!bits.length)return '';return `<p class="figsum">From ${s[0].yr} to ${s[s.length-1].yr}: ${bits.join(', ')}</p>`}
 const coachOf=y=>(COACH.find(c=>y>=c[0]&&y<=c[1])||[,,''])[2];
 const CONF=[1960,1961,1962,1963,1971,1972,1973,1974,1984,1985,1986,1987,1988,1992,1999,2004,2022,2023],DVCCH=[1984,1985,1986,1987,1988,1992,1999,2004,2022,2023],DVCT=[1985,1987,1988,1992,2004,2022],REGT=[1968,1969,1970,1973,1974,1986,1995,1999,2020],SECT=[1974,2002];
 const ord=x=>x+(x%100>=11&&x%100<=13?'th':['th','st','nd','rd','th','th','th','th','th','th'][x%10]);
