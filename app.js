@@ -406,39 +406,51 @@ function careerShort(p){
   const ranks=[];if(stats)for(const c of ['c18','s18','r18','c9','s9','r9']){const r=rkThenNow(p,c);if(r&&r.now.n<=25)ranks.push({...r,c,sc:Math.min(r.now.n,r.Y<LAST?r.then.n:99)*10+(c[0]==='c'?0:c[0]==='s'?1:2)})}
   ranks.sort((a,b)=>a.sc-b.sc);
   const star=!!hof||!!poy||sq.length>=2||(sqF&&fin(sqF[1])<=10)||ac.length>=3||ranks.some(r=>r.now.n<=10&&r.c[0]!=='r')||ranks.some(r=>r.now.n<=3);
-  const B=[],said=new Set();
-  if(poy)B.push(poy.length>1?`was named DVC Player of the Year ${times(poy.length)} (${yrsL(poy.map(x=>x[0]))})`:`was named DVC Player of the Year in ${poy[0][0]}`);
-  if(sq.length&&(star||B.length<2)){
-    if(star&&sq.length>1){B.push(`was an Individual State Qualifier ${times(sq.length)} (${sqY})`);if(sqF&&fin(sqF[1])<=10)B.push(`finished ${sqF[1]} at State in ${sqF[0]}`)}
-    if(sqF&&fin(sqF[1])<=10)said.add('st'+sqF[0]);
-    if(!(star&&sq.length>1))B.push(sqF&&fin(sqF[1])<=10?`finished ${sqF[1]} at State as an Individual State Qualifier in ${sqF[0]}`:`was an Individual State Qualifier${sq.length>1?' '+times(sq.length):''} in ${sqY}`)}
-  {const tY=p.aw.filter(a=>a.st&&TEAMST.has(+a.yr)).map(a=>+a.yr).sort((a,b)=>a-b);if(sq.length&&tY.length&&B.some(b=>/Individual State Qualifier/.test(b)))B.push(`also went to State with the team in ${andL(tY.map(String))}, making him a ${nw(sq.length+tY.length)}-time State Qualifier`)}
-  if(ti.length&&(star||B.length<2)){
-    if(star){const tp=[],one={};for(const k of ti){const ys=by[k+' Champion'].map(x=>+x[0]);if(ys.length>1)tp.push(`the ${k} ${times(ys.length)} (${yrsL(ys)})`);else(one[ys[0]]=one[ys[0]]||[]).push(k)}
-      for(const y of Object.keys(one).sort()){one[y].forEach(k=>said.add(k+y));tp.push(`the ${y} ${andL(one[y])}`)};B.push(tp.length===1?`won ${tp[0]} individually`:`won ${tp[0]}, plus ${andL(tp.slice(1))}`)}
-    else B.push(ti.length>1||by[ti[0]+' Champion'].length>1?`won individual ${andL(ti)} titles`:`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`)}
-  if(ac.length&&(star||B.length<2))B.push(ac.length>1?`earned All-Conference honors ${times(ac.length)}`:`earned All-Conference honors in ${ac[0][0]}`);
-  if(mv&&(star||B.length<1))B.push(mv.length>1?`was named Team MVP ${times(mv.length)} (${yrsL(mv.map(x=>x[0]))})`:`was named Team MVP in ${mv[0][0]}`);
-  if(rw)B.push(`received the Red & White Award in ${Math.max(...rw.map(x=>+x[0]))}`);
-  const jn=L=>(L.length>2&&L.some(x=>/ and |, plus /.test(x)))||(L.length>1&&L.some(x=>/, plus /.test(x)))?L.slice(0,-1).join(', ')+', and '+L[L.length-1]:andL(L);
-  if(B.length<=3){if(B.length)out.push(`He ${jn(B)}.`)}
-  else{const k=Math.ceil(B.length/2);out.push(`He ${jn(B.slice(0,k))}.`);out.push(`He also ${jn(B.slice(k))}.`)}
+  /* honors: each item has a yearless phrase (t), a phrase with its years (ty), and a single year (y) when it belongs to one season */
+  const I=[],said=new Set(),it=(k,t,ty,y,o={})=>I.push({k,t,ty,y:y?+y:0,...o}),one=x=>x.length===1;
+  if(poy)one(poy)?it(1,'was named DVC Player of the Year',`was named DVC Player of the Year in ${poy[0][0]}`,poy[0][0]):it(1,`was named DVC Player of the Year ${times(poy.length)}`,`was named DVC Player of the Year ${times(poy.length)} (${yrsL(poy.map(x=>x[0]))})`);
+  const top=sqF&&fin(sqF[1])<=10;
+  if(sq.length&&(star||I.length<2)){
+    if(top)said.add('st'+sqF[0]);
+    if(star&&sq.length>1){it(2,`was an Individual State Qualifier ${times(sq.length)}`,`was an Individual State Qualifier ${times(sq.length)} (${sqY})`);if(top)it(2.1,`finished ${sqF[1]} at State`,`finished ${sqF[1]} at State in ${sqF[0]}`,sqF[0])}
+    else if(top)it(2,`finished ${sqF[1]} at State as an Individual State Qualifier`,`finished ${sqF[1]} at State as an Individual State Qualifier in ${sqF[0]}`,sqF[0]);
+    else if(sq.length>1)it(2,`was an Individual State Qualifier ${times(sq.length)}`,`was an Individual State Qualifier ${times(sq.length)} in ${sqY}`);
+    else it(2,'was an Individual State Qualifier',`was an Individual State Qualifier in ${sqY}`,sq[0][0],{sq:1})}
+  {const tY=p.aw.filter(a=>a.st&&TEAMST.has(+a.yr)).map(a=>+a.yr).sort((a,b)=>a-b);if(sq.length&&tY.length&&I.some(b=>/Individual State Qualifier/.test(b.t))){const x=`also went to State with the team in ${andL(tY.map(String))}, making him a ${nw(sq.length+tY.length)}-time State Qualifier`;it(2.5,x,x)}}
+  if(ti.length&&(star||I.length<2)){
+    if(star){const one_={};for(const k of ti){const ys=by[k+' Champion'].map(x=>+x[0]);if(ys.length>1){ys.forEach(y=>said.add(k+y));it(3,`won the ${k} ${times(ys.length)} individually`,`won the ${k} ${times(ys.length)} (${yrsL(ys)}) individually`)}else(one_[ys[0]]=one_[ys[0]]||[]).push(k)}
+      for(const y of Object.keys(one_).sort()){one_[y].forEach(k=>said.add(k+y));it(3,`won the ${andL(one_[y])} individually`,`won the ${y} ${andL(one_[y])} individually`,y)}}
+    else if(ti.length>1||by[ti[0]+' Champion'].length>1){const x=`won individual ${andL(ti)} titles`;it(3,x,x)}
+    else it(3,`won the ${ti[0]} individually`,`won the ${ti[0]} individually in ${by[ti[0]+' Champion'][0][0]}`,by[ti[0]+' Champion'][0][0])}
+  if(ac.length&&(star||I.length<2))ac.length>1?it(4,`earned All-Conference honors ${times(ac.length)}`,`earned All-Conference honors ${times(ac.length)}`):it(4,'earned All-Conference honors',`earned All-Conference honors in ${ac[0][0]}`,ac[0][0]);
+  if(mv&&(star||I.length<1))mv.length>1?it(5,`was named Team MVP ${times(mv.length)}`,`was named Team MVP ${times(mv.length)} (${yrsL(mv.map(x=>x[0]))})`):it(5,'was named Team MVP',`was named Team MVP in ${mv[0][0]}`,mv[0][0]);
+  if(rw){const y=Math.max(...rw.map(x=>+x[0]));it(6,'received the Red & White Award',`received the Red & White Award in ${y}`,y)}
   /* best season (fuller summaries only) */
-  const used=new Set();
+  let bestY=0;const used=new Set();
   if(star&&stats&&yrs.length>1){
     const mx=Math.max(...p.seasons.map(z=>z.rd||0)),okY=x=>{const z=p.seasons.find(z=>z.yr===+String(x.yr).slice(-4));return z&&z.rd>=mx/2};
     let S=list('s18',0,'all').filter(x=>x.p===p&&okY(x)).sort((a,b)=>a.key-b.key)[0],hz='18';if(!S){S=list('s9',0,'all').filter(x=>x.p===p&&okY(x)).sort((a,b)=>a.key-b.key)[0];hz='9'}
-    if(S){const yr=+String(S.yr).slice(-4),h=p.aw.filter(w=>+w.yr===yr).flatMap(honors),W=[];
-      const hl=['DVC Tournament','District','Regional','Sectional'].filter(k=>h.includes(k+' Champion')),hlAll=hl.length;const hn=hl.filter(k=>!said.has(k+yr));
-      if(hn.length)W.push(hn.length===1?`won the ${hn[0]}`:`won the ${andL(hn)} titles`);
-      const sf=h.map(x=>(x.match(/^State (?:Qualifier|Team) \((.+)\)$/)||[])[1]).find(x=>x&&/^T?-?\d/.test(x));if(sf&&!said.has('st'+yr))W.push(`finished ${sf} at State`);
+    if(S){const yr=+String(S.yr).slice(-4),h=p.aw.filter(w=>+w.yr===yr).flatMap(honors);bestY=yr;
+      const hn=['DVC Tournament','District','Regional','Sectional'].filter(k=>h.includes(k+' Champion')&&!said.has(k+yr));
       const r2c=ranks.find(r=>r!==ranks[0]&&r.c[0]!==ranks[0].c[0]&&r.now.n<=10),isRank=[ranks[0],r2c].some(r=>r&&r.c[0]==='s'&&+String(r.mine.yr).slice(-4)===yr);
-      const av=isRank?'':`averaged ${S.val} for ${hz} holes`;
-      const parts=[av,...W].filter(Boolean);
-      if(parts.length)out.push(`His best season was ${yr}, when he ${andL(parts)}.`)}}
+      if(!isRank)it(0,`averaged ${S.val} for ${hz} holes`,'',yr,{bs:1});
+      if(hn.length)it(3,hn.length===1?`won the ${hn[0]}`:`won the ${andL(hn)} titles`,'',yr,{bs:1});
+      const sf=h.map(x=>(x.match(/^State (?:Qualifier|Team) \((.+)\)$/)||[])[1]).find(x=>x&&/^T?-?\d/.test(x));if(sf&&!said.has('st'+yr))it(2.2,`finished ${sf} at State`,'',yr,{bs:1})}}
+  /* the season with the most to say gets one sentence, so its year is written once */
+  const cnt={};I.forEach(x=>{if(x.y)cnt[x.y]=(cnt[x.y]||0)+1});
+  let pk=bestY&&I.some(x=>x.bs)?bestY:0;if(!pk||cnt[pk]<2){const c=Object.keys(cnt).map(Number).filter(y=>cnt[y]>=2).sort((a,b)=>cnt[b]-cnt[a]||b-a)[0];if(c)pk=c}
+  const P=pk?I.filter(x=>x.y===pk).sort((a,b)=>a.k-b.k):[];
+  {const q=P.findIndex(x=>x.sq),f=P.findIndex(x=>x.k===2.2);if(q>=0&&f>=0){P[f]={...P[f],t:P[f].t+' as an Individual State Qualifier'};P.splice(q,1)}}
+  {const m=I.find(x=>x.k===2&&!x.y&&star&&sq.length>1),f=I.find(x=>x.k===2.1);const sy=sq.map(x=>+x[0]).sort((a,b)=>a-b);if(m&&f&&!P.includes(f)&&f.y===sy[sy.length-1]){m.ty=`was an Individual State Qualifier ${times(sq.length)}, in ${andL(sy.slice(0,-1).map(String))} and again in ${f.y}, when he finished ${sqF[1]} at State`;m.t=m.ty;I.splice(I.indexOf(f),1)}}
+  const B=I.filter(x=>!x.bs&&!P.includes(x)&&!(pk&&x.sq&&x.y===pk)).map(x=>pk&&!x.y?x.t:x.ty);
+  const jn=L=>(L.length>2&&L.some(x=>/ and |, plus /.test(x)))||(L.length>1&&L.some(x=>/, plus |, when /.test(x)))?L.slice(0,-1).join(', ')+', and '+L[L.length-1]:andL(L);
+  if(B.length<=3){if(B.length)out.push(`He ${jn(B)}.`)}
+  else{const k=Math.ceil(B.length/2);out.push(`He ${jn(B.slice(0,k))}.`);out.push(`He also ${jn(B.slice(k))}.`)}
+  if(P.length)out.push(pk===bestY?`His best season was ${pk}, when he ${jn(P.map(x=>x.t))}.`:`In ${pk}, he ${jn(P.map(x=>x.t))}.`);
+  if(bestY&&pk!==bestY){const W=I.filter(x=>x.bs).sort((a,b)=>a.k-b.k);if(W.length)out.push(`His best season was ${bestY}, when he ${andL(W.map(x=>x.t))}.`)}
   /* his best ranking, then or now */
   if(ranks.length){const best=ranks[0];{const {c,mine,now,then,Y}=best,what=c[0]==='c'?`his ${lab[c]} (${mine.val})`:c[0]==='s'?`his ${mine.yr} ${lab[c]} (${mine.val})`:`his ${mine.val} in ${mine.yr}`,What=what[0].toUpperCase()+what.slice(1);
-      if(Y<LAST&&then.n<now.n){out.push(`When he finished in ${Y}, ${what} ${then.n===1?(then.tie?'was tied for the best':'was the best'):'ranked '+rkS(then)} on record${c[0]==='r'?` for ${c.slice(1)} holes`:''}. It still ranks ${rkS(now)} all-time.`);used.add(c[0])}
+      if(Y<LAST&&then.n<now.n){out.push(`${Y===yrs[n-1]?'By the time he finished':`When he finished in ${Y}`}, ${what} ${then.n===1?(then.tie?'was tied for the best':'was the best'):'ranked '+rkS(then)} on record${c[0]==='r'?` for ${c.slice(1)} holes`:''}. It still ranks ${rkS(now)} all-time.`);used.add(c[0])}
       else if(now.n<=10){out.push(`${What} ${now.n===1?(now.tie?'is tied for the best':'is the best'):'ranks '+rkS(now)} in program history${c[0]==='r'?` for ${c.slice(1)} holes`:''}.`);used.add(c[0])}}
     if(star&&used.size){const r2=ranks.find(r=>!used.has(r.c[0])&&r.now.n<=10);if(r2){const {c,mine,now}=r2;
       const rr=now.n===1?(now.tie?'is also tied for the best in program history':'is also the best in program history'):`also ranks ${rkS(now)} all-time`;
