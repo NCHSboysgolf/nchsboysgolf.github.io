@@ -249,17 +249,22 @@ function meetCard(){const HN=new Set(D.A.filter(a=>a[2]||a[3]==='Y'||a[4]==='Y'|
  const AR=D.A.filter(x=>x[1]===p.name),yrs=f=>{const y=[...new Set(AR.filter(f).map(x=>+x[0]))].sort((a,b)=>a-b),o=[];for(const v of y){const l=o[o.length-1];if(l&&v===l[1]+1)l[1]=v;else o.push([v,v])}return o.map(([a,b])=>a===b?a:a+'–'+b).join(', ')},HT=[['DVC Player of the Year',x=>x[3]==='Y',1],['District Champion',x=>x[0]<1982&&/Regional/.test(x[7]),1],['Regional Champion',x=>x[0]>=1982&&/Regional/.test(x[7]),1],['Sectional Champion',x=>/Sectional/.test(x[7]),1],['State Qualifier',x=>x[5],1],['All-Conference',x=>x[2]==='All Conference',1],['All-Conference Honorable Mention',x=>x[2]==='Honorable Mention',0],['Red &amp; White Award',x=>x[4]==='Y',0],['Team MVP',x=>x[6]==='Y',0]];
  const yl=f=>[...new Set(AR.filter(f).map(x=>+x[0]))].sort((a,b)=>a-b),and=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1],NW=['','once','twice','three times','four times'];
  const yrsOf=f=>{const y=yl(f);return y.length>2?`${NW[y.length]||y.length+' times'} (${(()=>{const o=[];for(const v of y){const l=o[o.length-1];if(l&&v===l[1]+1)l[1]=v;else o.push([v,v])}return o.map(([a,b])=>a===b?a:a+'–'+b).join(', ')})()})`:'in '+and(y)};
- const ph=[],rg=yl(x=>/Regional/.test(x[7])),sx=yl(x=>/Sectional/.test(x[7]));
- if(yl(x=>x[3]==='Y').length)ph.push('was named DVC Player of the Year '+yrsOf(x=>x[3]==='Y'));
- if(rg.length&&sx.length&&rg.join()===sx.join())ph.push('won individual IHSA '+(parseInt(rg[0])<1982?'District':'Regional')+' and Sectional titles '+yrsOf(x=>/Sectional/.test(x[7])));else{if(rg.length)ph.push('won the individual IHSA Regional title '+yrsOf(x=>/Regional/.test(x[7])));if(sx.length)ph.push('won the individual IHSA Sectional title '+yrsOf(x=>/Sectional/.test(x[7])))}
- for(const tm of [0,1]){const f=x=>x[5]&&TEAMST.has(+x[0])===!!tm;if(!yl(f).length)continue;const t=AR.filter(x=>f(x)&&/^T?-?\d+(st|nd|rd|th)$/.test(x[5])&&parseInt(x[5].replace(/\D/g,''))<=10).sort((a,b)=>parseInt(a[5].replace(/\D/g,''))-parseInt(b[5].replace(/\D/g,'')))[0],one=yl(f).length===1;ph.push((tm?'played in the IHSA State Tournament with the team ':'qualified individually for the IHSA State Tournament ')+yrsOf(f)+(t?`, finishing ${t[5]}${one?'':' in '+t[0]}`:''))}
- if(yl(x=>x[2]==='All Conference').length)ph.push('earned All-Conference honors '+yrsOf(x=>x[2]==='All Conference'));
- if(yl(x=>x[2]==='Honorable Mention').length)ph.push('earned All-Conference Honorable Mention '+yrsOf(x=>x[2]==='Honorable Mention'));
- if(yl(x=>x[6]==='Y').length)ph.push('was named Team MVP '+yrsOf(x=>x[6]==='Y'));
- if(yl(x=>x[4]==='Y').length)ph.push('won the Red &amp; White Award '+yrsOf(x=>x[4]==='Y'));
- if(p.sub70.length)ph.push('joined the Sub-70 Club');
- if(HOF[p.name])ph.push(`was inducted into the NCHS Athletic Hall of Fame in ${HOF[p.name].y}`);
- const mt=(ph.length?'He '+and(ph)+'.':'')+(MEMORIAL.has(p.name)?' In loving memory.':'');
+ const ph=[],add=(t,f,suf)=>ph.push({t,y:f?yl(f):null,w:f?yrsOf(f):'',s:suf||''}),rg=yl(x=>/Regional/.test(x[7])),sx=yl(x=>/Sectional/.test(x[7]));
+ if(yl(x=>x[3]==='Y').length)add('was named DVC Player of the Year',x=>x[3]==='Y');
+ if(rg.length&&sx.length&&rg.join()===sx.join())add('won individual IHSA '+(parseInt(rg[0])<1982?'District':'Regional')+' and Sectional titles',x=>/Sectional/.test(x[7]));else{if(rg.length)add('won the individual IHSA Regional title',x=>/Regional/.test(x[7]));if(sx.length)add('won the individual IHSA Sectional title',x=>/Sectional/.test(x[7]))}
+ for(const tm of [0,1]){const f=x=>x[5]&&TEAMST.has(+x[0])===!!tm;if(!yl(f).length)continue;const t=AR.filter(x=>f(x)&&/^T?-?\d+(st|nd|rd|th)$/.test(x[5])&&parseInt(x[5].replace(/\D/g,''))<=10).sort((a,b)=>parseInt(a[5].replace(/\D/g,''))-parseInt(b[5].replace(/\D/g,'')))[0],one=yl(f).length===1;add(tm?'played in the IHSA State Tournament with the team':'qualified individually for the IHSA State Tournament',f,t?`, finishing ${t[5]}${one?'':' in '+t[0]}`:'')}
+ if(yl(x=>x[2]==='All Conference').length)add('earned All-Conference honors',x=>x[2]==='All Conference');
+ if(yl(x=>x[2]==='Honorable Mention').length)add('earned All-Conference Honorable Mention',x=>x[2]==='Honorable Mention');
+ if(yl(x=>x[6]==='Y').length)add('was named Team MVP',x=>x[6]==='Y');
+ if(yl(x=>x[4]==='Y').length)add('won the Red &amp; White Award',x=>x[4]==='Y');
+ if(p.sub70.length)add('joined the Sub-70 Club');
+ if(HOF[p.name])add(`was inducted into the NCHS Athletic Hall of Fame in ${HOF[p.name].y}`);
+ /* honors from the same single season read as one thought: "...in 1986 and also won the Red & White Award that year" */
+ const key=e=>e.y&&e.y.length?e.y.join():'',out=[],also=t=>t.startsWith('was ')?'was also '+t.slice(4):'also '+t,when=n=>n===1?'that year':n===2?'both years':'each of those years';
+ for(let i=0;i<ph.length;i++){const kk=key(ph[i]);if(!kk)continue;let k=i+1;for(let j=i+1;j<ph.length;j++)if(key(ph[j])===kk){const x=ph.splice(j,1)[0];ph.splice(k++,0,x)}i=k-1}
+ for(let i=0;i<ph.length;){const e=ph[i],kk=key(e);let j=i+1;while(kk&&ph[j]&&key(ph[j])===kk)j++;const fl=ph.slice(i+1,j).sort((a,b)=>!!a.s-!!b.s);
+   out.push(e.w?`${e.t} ${e.w}${e.s}`:e.t);fl.forEach((x,k)=>{const lastF=k===fl.length-1;out.push((k?x.t:also(x.t))+(lastF?' '+when(e.y.length):'')+(lastF?x.s.replace(/ in \d{4}$/,''):''))});i=j}
+ const mt=(out.length?'He '+and(out)+'.':'')+(MEMORIAL.has(p.name)?' In loving memory.':'');
  const sc=[];for(const h of [9,18]){const rs=p.rounds.filter(r=>r[1]===0&&!r[7]&&r[8]&&r[4]===h&&r[5]!=null).sort((x,y)=>x[5]-y[5]);if(rs.length)sc.push([h,rs[0][5],rs[0][6]!=null?rs[0][5]-rs[0][6]:null])}
  const tpm=d=>d==null?'':` (${d===0?'E':d>0?'+'+d:'−'+(-d)})`,hof=HOF[p.name],hs=(D.HS||{})[p.slug],pg=`#p-${esc(p.slug)}`;
  const lines=sc.map(([h,v,d])=>`<span>Best ${h}-Hole <b>${v}</b>${tpm(d)}</span>`).join('');
