@@ -8,6 +8,9 @@ Usage (from the repo folder):
 SHEET_DIR holds the five tabs saved as JSON (the Sheets "values" answer):
     round_log.json  (Round Log!A1:S12000)   team_log.json (Team Log!A1:W2600)
     career_log.json (Career Log!A1:P3300)   awards.json   (Awards!A1:K400)   dvc.json (DVC Finishes!A1:F170)
+Optional: notes.json = the season file's Export!AE1:AO45 (team scores + the coach's Event Notes column).
+    If it is there, every event note is printed next to its result, for writing the season summary.
+    Notes are never copied onto the site as-is: the coach approves any wording first.
 
 Rules it follows (from the coach):
   * Website is varsity only. A varsity golfer's JV-match round ("Varsity (JV match)") counts as varsity.
@@ -78,6 +81,19 @@ def season_rows(sheet_dir,year,names):
             if c[k]==0 or c[k] is None:c[k]=None
     return dict(R=R,T=T,C=C,A=A,DV=DV),new,GY
 
+def print_notes(sheet_dir):
+    f=os.path.join(sheet_dir,'notes.json')
+    if not os.path.exists(f):return
+    v=json.load(open(f,encoding='utf-8'))['values'][1:]
+    out=[]
+    for i,r in enumerate(v[:44]):
+        r=list(r)+['']*(11-len(r));note=str(r[10]).strip()
+        if not note:continue
+        lv='Varsity' if i<22 else 'JV';k=i%22+1
+        ev=str(r[3]).strip() or '(no score yet)';sc=str(r[6]).strip();tp=str(r[8]).strip()
+        out.append(f'  {lv} event {k}: {ev}'+(f' - {sc} ({tp})' if sc else '')+f'\n      Note: {note}')
+    print(f'Event notes ({len(out)}):' if out else 'Event notes: none');print('\n'.join(out)) if out else None
+
 def main():
     sheet_dir,year=sys.argv[1],int(sys.argv[2]);write='--write' in sys.argv
     here=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));p=os.path.join(here,'data.json')
@@ -85,6 +101,7 @@ def main():
     got,new,gy=season_rows(sheet_dir,year,d['names'])
     print(f'{year}: {len(got["R"])} rounds, {len(got["T"])} team results, {len(got["C"])} career lines, {len(got["A"])} award rows, {len(got["DV"])} DVC rows')
     if new:print('New golfers:',', '.join(new))
+    print_notes(sheet_dir)
     for k in got:
         old=[r for r in d[k] if r[0]==year]
         if old!=got[k]:print(f'  {k}: {len(old)} rows on the site now -> {len(got[k])} from the sheet')
