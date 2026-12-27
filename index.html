@@ -1202,7 +1202,6 @@ const rkS=o=>(o.tie?'T-':'')+ord(o.n);
 function thenTag(p,cat,pick){const r=rkThenNow(p,cat,pick);if(!r||r.Y>=LAST||r.now.n>25||r.then.n>=r.now.n)return '';return r.then.n===1?`${r.then.tie?'Tied for Best':'Best'} When He Finished`:`${rkS(r.then)} When He Finished`}
 const SUM26=new Set(['Graeme Cavanagh','Christian Hay','Ryan Kong','Andrew Rosenfeld','Ethan Lubek']);
 const MED=(ks,y)=>ks.length===1?`was the ${y?y+' ':''}${ks[0]} Medalist`:`was Medalist at ${ks.length===2?'both ':''}the ${y?y+' ':''}${ks.slice(0,-1).join(', ')} and ${ks[ks.length-1]}`;
-const SECIND=new Set([2026]);
 function careerShort(p){
   if((p.y1>=LAST||(p.seasons||[]).some(s=>s.yr>=LAST))&&!SUM26.has(p.name)&&(D.GY||{})[p.name]!==LAST+1)return '';
   const stats=p.seasons.some(s=>s.rd>0),allH=p.aw.flatMap(honors);if(!stats&&!allH.length)return '';
@@ -1428,7 +1427,7 @@ function seasonStory(y,s,golf,A){
   if(stR)P.push(`placed ${stR[1]} at State with a team total of ${stR[2]}`);
   const PP=P.filter(Boolean).map((x,i,a)=>i&&a[i-1].startsWith('finished ')&&x.startsWith('finished ')?x.slice(9):x);
   if(PP.length)out.push(`In the postseason, the team ${andL2(PP)}.`);
-  if(SECIND.has(y)&&!sc){const stN=new Set(A.filter(a=>a[5]).map(a=>a[1])),adv=[...new Set(D.R.filter(r=>r[0]===y&&r[1]===0&&r[10]==='Sectional').map(r=>D.names[r[2]]))].filter(nm=>!stN.has(nm));if(adv.length)out.push(`${andL2(adv)} advanced to the Sectional as ${adv.length>1?'individuals':'an individual'}.`)}
+  if(!sc){const stN=new Set(A.filter(a=>a[5]).map(a=>a[1])),adv=[...new Set(D.R.filter(r=>r[0]===y&&r[1]===0&&r[10]==='Sectional').map(r=>D.names[r[2]]))].sort((p,q)=>stN.has(q)-stN.has(p));if(adv.length)out.push(`${andL2(adv)} advanced to the Sectional as ${adv.length>1?'individuals':'an individual'}.`)}
   const R=A.map(a=>({n:a[1],a,h:honors({dy:a[0],ac:a[2],poy:a[3],rw:a[4],st:a[5],mvp:a[6],med:a[7],dvc:a[8],reg:a[9],sec:a[10]})}));
   const ind=[];
   for(const x of R){const t=x.h.filter(h=>/^(DVC Tournament|Regional|Sectional|District) Champion$/.test(h)).map(h=>h.replace(' Champion',''));const st=!stR&&x.a[5]?x.a[5]:'';
