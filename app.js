@@ -34,7 +34,7 @@ document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey
 const state={lv:0,cat:'r18',yr:'all',q:'',dec:'all',hon:'all'};
 
 /* ---------- static program facts (History & Records file, Program Records tab, through 2026) ---------- */
-const PROG={figs:[['565–253–10','Varsity Dual Record','68.8% All-Time'],['18','Conference Titles','10 DVC Championships'],['10','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['13','Team State Trips','Best: 3rd in Fall 1974','Most Recent: 11th in 2017'],['25','State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','Plus 17 Honorable Mentions','5 DVC Players of the Year']],
+const PROG={figs:[['565–253–10','Varsity Dual Record','68.8% All-Time'],['18','Conference Titles','10 DVC Championships'],['10','Regional Titles','Most Recent: 2020'],['2','Sectional Titles','1974 & 2002'],['13','Team State Trips','Best: 3rd in Fall 1974','Most Recent: 11th in 2017'],['25','Individual State Qualifiers','Best: 2nd, Mike Baldwin 1999','Most Recent: 40th, Graeme Cavanagh 2026'],['131','All-Conference Picks','Plus 17 Honorable Mentions','5 DVC Players of the Year']],
 state:[[1968,'11th','665'],[1969,'14th','654'],[1970,'11th','639'],[1972,'6th','618'],[1973,'14th','645'],[1974,'12th','641','Spring'],[1974,'3rd','619','Fall'],[1986,'5th','666'],[1988,'5th','645'],[1989,'14th','672'],[1990,'6th','654'],[2002,'5th','658'],[2017,'11th','643']],
 med:[['Steve Schultz',['District','Sectional'],'1973',[]],['Andy Hill',['Regional'],'1991',[[76,4]]],['Josh Kneifel',['Regional'],'1993',[[77,5]]],['Curtis Malm',['Regional','Sectional'],'1995',[[72,0],[72,0]]],['Mike Baldwin',['Regional'],'1999',[[74,2]]],['Ryan Julius',['Sectional'],'2002',[[73,1]]],['David Thonn',['Regional'],'2004',[[72,0]]],['John Doyle',['Regional'],'2010',[[69,-3]]],['Graeme Cavanagh',['Regional'],'2025 & 2026',[[68,-4],[70,-2]]]],
 top10:[['Robb Rugg','5th',1974,[[69,-4],[78,6]]],['Scott Persin','5th',1992,[[75,4],[78,7]]],['Curtis Malm','6th',1995,[[74,2],[85,13]]],['Mike Baldwin','2nd',1999,[[77,5],[74,2]]],['Peter Mandich','5th',2012,[[74,2]]]],
@@ -54,7 +54,7 @@ function build(){
     TEAMST.add(y);PROG.state.push([y,pl?ord(+String(pl).replace(/\D/g,'')):'',tot?String(tot):'']);}
    const f=PROG.figs.find(x=>x[1]==='Team State Trips'),last=PROG.state[PROG.state.length-1];if(f&&g.size){f[0]=String(PROG.state.length);f[3]='Most Recent: '+(last[1]?last[1]+' in ':'')+last[0]}}
   /* individual State qualifiers box: counted from the awards data */
-  {const I=D.A.filter(a=>a[5]&&a[5]!=='–'&&!TEAMST.has(+a[0])),f=PROG.figs.find(x=>x[1]==='State Qualifiers');
+  {const I=D.A.filter(a=>a[5]&&a[5]!=='–'&&!TEAMST.has(+a[0])),f=PROG.figs.find(x=>x[1]==='Individual State Qualifiers');
    if(f&&I.length){const n=v=>/^T?-?\d+(st|nd|rd|th)$/.test(v)?+v.replace(/\D/g,''):9999,b=[...I].sort((x,y)=>n(x[5])-n(y[5])||x[0]-y[0])[0],r=[...I].sort((x,y)=>y[0]-x[0]||n(x[5])-n(y[5]))[0];
     f[0]=String(I.length);if(n(b[5])<9999)f[2]=`Best: ${b[5]}, ${b[1]} ${b[0]}`;f[3]=`Most Recent: ${n(r[5])<9999?r[5]+', ':''}${r[1]} ${r[0]}`}}
   const names=D.names, pl=new Map();
