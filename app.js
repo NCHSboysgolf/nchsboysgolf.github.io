@@ -119,7 +119,7 @@ const EVN={'Match-Match-Medal':'Match-Match-Medal Tournament','203 MATCH':'D203 
 'N Quad':'Naperville North Quad','NN Quad':'Naperville North Quad','QUAD NN':'Naperville North Quad','NAPQUAD':'Naperville Quad','Naper Quad':'Naperville Quad','Naper Quad JV':'Naperville Quad (JV)','Naper Quad jv':'Naperville Quad (JV)','naper quad jv':'Naperville Quad (JV)',
 'NAP. NORTH':'Naperville North','NAPER N':'Naperville North','NAPER NORTH':'Naperville North','NN':'Naperville North','NNHS':'Naperville North','NVHS':'Neuqua Valley','Neuqua':'Neuqua Valley','NVHS JV':'Neuqua Valley (JV)',
 'NN WN DGS':'Quad (Naperville North / Wheaton North / Downers Grove South)','NN,LP,DGS':'Quad (Naperville North / Lockport / Downers Grove South)','NC/NN/WV':'Triangular (Naperville North / Waubonsie Valley)',
-'OSW INVITE':'Oswego Invitational','Oswego Invite':'Oswego Invitational','Oswego JV In':'Oswego JV Invitational','OSWEGO':'Oswego',
+'OSW INVITE':'Oswego Invitational','Oswego JV In':'Oswego JV Invitational','OSWEGO':'Oswego',
 'PROV':'Providence Invitational','PROV INVITE':'Providence Invitational','PROV TOURN':'Providence Invitational','PROV. INVITE':'Providence Invitational','PROVIDENCE':'Providence Invitational','Providence':'Providence Invitational','Prov. Invite':'Providence Invitational',
 'QUAD':'Quad','Quad EX':'Quad (exhibition)','Quad Ex':'Quad (exhibition)','Quad JV':'Quad (JV)','REDHAWK':'Bob Sterr Invitational (Redhawk Open)','Hunt Match Play':'Hunt/Gustafson Match Play','RHO':'Bob Sterr Invitational (Redhawk Open)',
 'REG':'IHSA Regional','REGIONAL':'IHSA Regional','Regional':'IHSA Regional','SECT':'IHSA Sectional','SECTIONAL':'IHSA Sectional','Sectional':'IHSA Sectional',
@@ -127,7 +127,7 @@ const EVN={'Match-Match-Medal':'Match-Match-Medal Tournament','203 MATCH':'D203 
 'STATE1':'IHSA State Final – Day 1 (front 9)','STATE2':'IHSA State Final – Day 1 (back 9)','STATE3':'IHSA State Final – Day 2 (front 9)','STATE4':'IHSA State Final – Day 2 (back 9)',
 'ST.CHAREAST':'St. Charles East','ST.CH. N.':'St. Charles North','W. AURORA':'West Aurora','WA':'West Aurora','WEST AURO':'West Aurora','WAUBONSIE':'Waubonsie Valley','Waubonsie Vall':'Waubonsie Valley','WVHS':'Waubonsie Valley',
 'WEGO':'West Chicago','WHEAT NORT':'Wheaton North','WHEATON N':'Wheaton North','WHEATON N.':'Wheaton North','WHEATONNO':'Wheaton North','WN':'Wheaton North','WN. NORTH':'Wheaton North','WNHS':'Wheaton North','Wnhs':'Wheaton North',
-'WWS':'Wheaton Warrenville South','Wheaton South':'Wheaton Warrenville South','Vern McGonagle Invite':'Vern McGonagle Invitational','Panther Invite':'Panther Invitational','Geneseo Pizza Hut Invitational':'Geneseo Invitational (Pizza Hut)','Quad (Lockport / DGS / Naperville North)':'Quad (Lockport / Downers Grove South / Naperville North)'};
+'WWS':'Wheaton Warrenville South','Wheaton South':'Wheaton Warrenville South','Vern McGonagle Invite':'Vern McGonagle Invitational','Geneseo Pizza Hut Invitational':'Geneseo Invitational (Pizza Hut)','Quad (Lockport / DGS / Naperville North)':'Quad (Lockport / Downers Grove South / Naperville North)'};
 const MP203=/^(203 ?MATCH|203 Match Play|MIKEY G MP|HUNT\/SWIFTY|Swifty\/Hunt MP|Hunt\/Mikey MP|Hunt Match Play)/i;
 const evName=(ev,h,y)=>{if(y&&MP203.test(ev))return y>=2018?'Hunt/Gustafson Match Play':y>=2013?'Gustafson Match Play':'D203 Match Play';if(ev==='LP')return h===18?'LaSalle-Peru Invitational':'Lockport';return EVN[ev]||ev.replace(/^Redhawk Open/,'Bob Sterr Invitational (Redhawk Open)')};
 const MPBC=/Match Play|Baldwin Cup|Scramble/i;
