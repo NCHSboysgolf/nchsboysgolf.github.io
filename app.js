@@ -176,7 +176,7 @@ function home(){
   (()=>{const hs=app.querySelector('.hsheet');if(!hs)return;hs.classList.add('scard');const gd=hs.firstElementChild,cells=[...gd.children];gd.classList.add('sgrid');
     [['9 Holes','r9'],['18 Holes','r18'],['Team','rt']].forEach(([t,c],i)=>{const l=document.createElement('div');l.className='rlab '+c;l.innerHTML=`<i>${t}</i>`;gd.insertBefore(l,cells[i*3])});
     hs.insertAdjacentHTML('afterbegin',`<div class="schead"><img src="assets/logo.png" alt=""><div><strong>Naperville Central Redhawks</strong><span>Varsity Program Bests · 1956–${LAST}</span></div></div>`);
-    hs.insertAdjacentHTML('beforeend',`<div class="sfoot"><span>Scorer <i>Redhawk Boys Golf</i></span><span>Attest <i>Program Records</i></span><span>Date <i>Since 1956</i></span></div>`)})();
+    })();
   app.querySelectorAll('#coaches .coach').forEach(c=>{const d=c.querySelector('dl'),h=c.querySelector('b a').getAttribute('href');const lk=`<a class="cmore" href="${h}">The ${c.querySelector('b a').textContent.split(' ').pop()} Years</a>`;if(d)d.outerHTML=lk;else c.insertAdjacentHTML('beforeend',lk)});
   const sb=app.querySelector('#coaches .sub');if(sb)sb.textContent='Six head coaches in '+(LAST-1955)+' seasons. Tap a coach for his titles, State trips and standout golfers.';
 }
