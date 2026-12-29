@@ -65,7 +65,11 @@ function build(){
   P=[...pl.values()];
   for(const p of P){
     p.seasons.sort((a,b)=>a.yr-b.yr||a.lv-b.lv);
-    const yrs=[...p.seasons.map(s=>s.yr),...p.aw.map(a=>a.yr)];
+    const yrs0=[...new Set([...p.seasons.map(s=>s.yr),...p.aw.map(a=>a.yr)])];
+    /* a season where his only rounds were varsity rounds at the Bob Sterr (JV kids getting experience) doesn't count as a varsity season */
+    const sterrOnly=y=>{const rr=p.rounds.filter(r=>r[0]===y);return rr.length>0&&rr.every(r=>r[1]===0&&/^bob sterr/i.test(r[3]||''))&&!p.aw.some(a=>a.yr===y)};
+    let yrs=yrs0.filter(y=>!sterrOnly(y));if(!yrs.length)yrs=yrs0;
+    p.vyrs=yrs.slice().sort((a,b)=>a-b);
     p.y0=Math.min(...yrs);p.y1=Math.max(...yrs);
     p.lvls=[...new Set(p.seasons.map(s=>s.lv))];
     p.car=[0,1].map(lv=>{const c={n9:0,s9:0,p9:0,n18:0,s18:0,p18:0,first:0,rd:0,l9:null,l18:null};for(const s of p.seasons.filter(s=>s.lv===lv)){c.n9+=s.n9;c.s9+=s.s9;c.p9+=(s.p9??36*s.n9);c.n18+=s.n18;c.s18+=s.s18;c.p18+=(s.p18??72*s.n18);c.first+=s.first;c.rd+=s.rd;if(s.l9!=null)c.l9=c.l9==null?s.l9:Math.min(c.l9,s.l9);if(s.l18!=null)c.l18=c.l18==null?s.l18:Math.min(c.l18,s.l18)}return c});
@@ -389,7 +393,7 @@ const MED=(ks,y)=>ks.length===1?`was the ${y?y+' ':''}${ks[0]} Medalist`:`was Me
 function careerShort(p){
   if((p.y1>=LAST||(p.seasons||[]).some(s=>s.yr>=LAST))&&!SUM26.has(p.name)&&(D.GY||{})[p.name]!==LAST+1)return '';
   const stats=p.seasons.some(s=>s.rd>0),allH=p.aw.flatMap(honors);if(!stats&&!allH.length)return '';
-  const yrs=[...new Set([...p.seasons.map(s=>s.yr),...p.aw.map(a=>a.yr)])].sort((a,b)=>a-b),n=yrs.length;
+  const yrs=p.vyrs,n=yrs.length;
   const contig=yrs.every((y,i)=>!i||y===yrs[i-1]+1),span=n===1?`in ${yrs[0]}`:contig?`from ${yrs[0]} to ${yrs[n-1]}`:`in ${andL(yrs.map(String))}`;
   /* his teams */
   const T=[],inY=f=>yrs.filter(f),yl=ys=>ys.length>2&&ys.every((y,i)=>!i||y===ys[i-1]+1)?`${nw(ys.length)} straight`:'';
